@@ -19,11 +19,11 @@ export default defineConfig({
       entry: 'src/main.js',
       name: 'AghV2',
       formats: ['iife'],
-      fileName: () => 'agh-v2-149.js'
+      fileName: () => 'agh-v2-1410.js'
     },
     rollupOptions: {
       output: {
-        assetFileNames: 'agh-v2-149.[ext]'
+        assetFileNames: 'agh-v2-1410.[ext]'
       }
     }
   }

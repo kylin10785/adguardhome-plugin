@@ -1,9 +1,9 @@
 {
-  "version": "1.4.9",
-  "changelog": "1.4.9: 改账号诊断日志。",
+  "version": "1.4.10",
+  "changelog": "1.4.10: 修复改管理员账号必失败。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.9.tar.gz", "size": 8069474, "sha256": "ba41adf048f2522e7a06f2b66204f6beb97777e11bfa4a477d3093ab409b8d29"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.9.tar.gz", "size": 8094919, "sha256": "b10014f93f0a141b8fdf5ee319ff299d1c8f25dea93593220a197a8c8ba7465d"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.9.tar.gz", "size": 8069473, "sha256": "34223ff193d383ce6a2fccf3398f17a655ff93c62756ab1b523478ee5b90e2d5"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.10.tar.gz", "size": 8069404, "sha256": "87317cb1a7b1aa7d5aa1fa318a48a88f3d57f5ce140b7c7ee0eeebca4b163b7b"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.10.tar.gz", "size": 8094854, "sha256": "7edcb39606616b86b2fb1fec96da884ed6f5bd335150a6a7b0db84272c31ff1f"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.10.tar.gz", "size": 8069403, "sha256": "65819f14df7d908b962474c59eae508cc3e66f5e39e95bc163441bfd855ccd2f"}
   }
 }

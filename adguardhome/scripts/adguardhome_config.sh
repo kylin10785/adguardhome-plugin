@@ -861,8 +861,8 @@ set_admin_pwd)
 		if [ ! -f "${CONF_FILE}" ]; then
 			echo_date "尚未初始化，无法修改管理员账号。"
 		else
-			local new_hash=""
-			local new_name=""
+			new_hash=""
+			new_name=""
 			if [ -n "${adguardhome_new_hash_b64}" ]; then
 				new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | base64 -d 2>/dev/null)
 				[ -z "${new_hash}" ] && new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | openssl enc -base64 -d -A 2>/dev/null)
@@ -872,7 +872,7 @@ set_admin_pwd)
 				new_name=$(printf '%s' "${adguardhome_new_name_b64}" | base64 -d 2>/dev/null)
 				[ -z "${new_name}" ] && new_name=$(printf '%s' "${adguardhome_new_name_b64}" | openssl enc -base64 -d -A 2>/dev/null)
 			fi
-			local ok=1
+			ok=1
 			if [ -n "${new_hash}" ]; then
 				case "${new_hash}" in
 				'$2a$10$'*) ;;
@@ -885,7 +885,6 @@ set_admin_pwd)
 			if [ -z "${new_hash}" ] && [ -z "${new_name}" ]; then
 				ok=0
 			fi
-			echo_date "诊断v2：哈希${#new_hash}字符 前缀$(printf '%s' "${new_hash}" | cut -c1-7) 用户名${#new_name}字符 残留$(printf '%s' "${new_name}" | tr -d 'A-Za-z0-9_.-' | wc -c) ok=${ok}"
 			if [ "${ok}" == "1" ]; then
 				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖
 				close_agh_process

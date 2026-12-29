@@ -233,6 +233,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.10</b>：修复改账号 local 变量在 case 里不生效导致必失败。</p>
           <p><b>v1.4.9</b>：改账号诊断日志 v2。</p>
           <p><b>v1.4.8</b>：修复改账号时残留旧字段导致误判失败。</p>
           <p><b>v1.4.7</b>：用户名校验改 tr 实现（兼容 busybox）。</p>
@@ -378,7 +379,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.9' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.10' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
