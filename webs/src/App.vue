@@ -44,7 +44,7 @@
           <span class="agh-mv">{{ latencyText }}</span><span class="agh-mu">ms</span>
         </div>
         <div class="agh-metric">
-          <span class="agh-mk"><span class="agh-dot" :class="{ dim: !running }"></span>内存</span>
+          <span class="agh-mk"><span class="agh-dot" :class="{ dim: !running }"></span>内存占用</span>
           <span class="agh-mv">{{ memText }}</span><span class="agh-mu">MB</span>
         </div>
         <div class="agh-metric">
