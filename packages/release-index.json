@@ -1,9 +1,9 @@
 {
-  "version": "1.3.4",
-  "changelog": "1.3.4: 改密码失败诊断日志与备用哈希路径。",
+  "version": "1.3.5",
+  "changelog": "1.3.5: 隐藏 Edge 自带密码图标；改密码失败诊断日志。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.3.4.tar.gz", "size": 8022638, "sha256": "bb88a2291f3d0c531226701a67b1380a59c5d861f023363a7634856972b4d26a"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.4.tar.gz", "size": 8039982, "sha256": "b9f607f066c5d9554b181e8468b796ecec451fae6dd2f02cde83a9954d41d6e9"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.4.tar.gz", "size": 8022637, "sha256": "f59a21dc73212c6a083eb522cd39a33206be91df0526fa5aeb093537dd332010"}
+    "mtk": {"file": "adguardhome_mtk_v1.3.5.tar.gz", "size": 8022695, "sha256": "95d29e24733c26a48819f685f8f24661f19ad8cb9e48604a93433a34bd7139d2"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.5.tar.gz", "size": 8040026, "sha256": "5f36b2fadb70f2c07fe5f8ff9feb8be2d5bab4c7accb92dabee1a0b739307980"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.5.tar.gz", "size": 8022693, "sha256": "6b4b8322b051235cadbcfb4692f2702d7e886572af0f629a58ecc2fda483ea81"}
   }
 }
