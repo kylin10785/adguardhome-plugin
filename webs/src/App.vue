@@ -133,35 +133,11 @@
           <span class="agh-rd agh-acct-tip">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '后台本身没有改密码功能，在这里改' }}</span>
         </div>
       </div>
-    </div>
-
-    <!-- 过滤规则 -->
-    <div v-if="tab === 'filters'" class="agh-panel">
       <div class="agh-row">
-        <span class="agh-rt">AdGuard DNS filter</span>
-        <span class="agh-tag">预置启用</span>
-        <span class="agh-rd">AdGuard 官方通用过滤表，初始化向导默认启用，24 小时自动更新</span>
-      </div>
-      <div class="agh-row">
-        <span class="agh-rt">anti-AD</span>
-        <span class="agh-tag">预置启用</span>
-        <span class="agh-rd">国内广告域名表，插件预置加入，24 小时自动更新</span>
-      </div>
-      <div class="agh-row">
-        <span class="agh-rt">秋风 AWAvenue</span>
-        <span class="agh-tag agh-tag-dim">手动添加</span>
-        <span class="agh-rd">秋风广告规则，针对国内 App 广告优化；在后台「过滤器」里添加订阅后与上面两条互补</span>
-      </div>
-      <div class="agh-row">
-        <span class="agh-rt">上游 DNS</span>
-        <span class="agh-tag">预置</span>
-        <span class="agh-rd">阿里 DoH / 腾讯 DoH；Bootstrap 223.5.5.5 / 119.29.29.29 / 223.6.6.6</span>
-      </div>
-      <div class="agh-row">
-        <span class="agh-rt">管理规则</span>
+        <span class="agh-rt">过滤规则</span>
         <button type="button" class="agh-btn" :disabled="!enabled" @click="openPanel('#filters')">打开后台过滤器设置</button>
         <button type="button" class="agh-btn" :disabled="!enabled" @click="openPanel('#settings')">打开后台 DNS 设置</button>
-        <span class="agh-rd">规则增删与白名单都在 AGH 后台操作；误杀正常网站时在自定义过滤规则里加 @@||域名^</span>
+        <span class="agh-rd">预置 AdGuard DNS filter + anti-AD，规则增删与白名单在 AGH 后台操作；误杀正常网站时在自定义过滤规则里加 @@||域名^</span>
       </div>
     </div>
 
@@ -233,6 +209,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.13</b>：删掉过滤规则页签，跳后台按钮挪到基本设置。</p>
           <p><b>v1.4.12</b>：保存&应用按钮只在基本设置页显示。</p>
           <p><b>v1.4.11</b>：弹窗点外部不再关闭，只能点按钮关。</p>
           <p><b>v1.4.10</b>：修复改账号 local 变量在 case 里不生效导致必失败。</p>
@@ -322,7 +299,6 @@ export default {
       tab: 'set',
       tabs: [
         { key: 'set', label: '基本设置' },
-        { key: 'filters', label: '过滤规则' },
         { key: 'bak', label: '备份与恢复' },
         { key: 'doc', label: '使用说明' },
         { key: 'log', label: '查看日志' }
@@ -381,7 +357,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.12' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.13' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
