@@ -17,8 +17,8 @@ function mockDbus() {
     adguardhome_web_port: '3000',
     adguardhome_reset_data: '0',
     adguardhome_reset_config: '0',
-    adguardhome_version: '1.4.6',
-    adguardhome_update_latest: '1.4.7',
+    adguardhome_version: '1.4.7',
+    adguardhome_update_latest: '1.4.8',
     adguardhome_binary: 'v1.0.3',
     adguardhome_platform: 'mtk'
   }

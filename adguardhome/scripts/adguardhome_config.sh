@@ -880,7 +880,7 @@ set_admin_pwd)
 				esac
 			fi
 			if [ -n "${new_name}" ]; then
-				printf '%s' "${new_name}" | grep -Eq '^[A-Za-z0-9_.-]+$' || ok=0
+				[ -n "$(printf '%s' "${new_name}" | tr -d 'A-Za-z0-9_.-')" ] && ok=0
 			fi
 			if [ -z "${new_hash}" ] && [ -z "${new_name}" ]; then
 				ok=0

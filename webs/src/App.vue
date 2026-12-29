@@ -233,6 +233,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.7</b>：用户名校验改 tr 实现（兼容 busybox）。</p>
           <p><b>v1.4.6</b>：修复改用户名被误判非法字符（busybox case 字符类问题）。</p>
           <p><b>v1.4.5</b>：改账号失败诊断日志。</p>
           <p><b>v1.4.4</b>：管理员账号区重新设计（带标签的用户名/新密码字段）。</p>
@@ -375,7 +376,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.6' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.7' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
