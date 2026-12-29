@@ -863,6 +863,7 @@ set_admin_pwd)
 		else
 			local new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | base64 -d 2>/dev/null)
 			[ -z "${new_hash}" ] && new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | openssl enc -base64 -d -A 2>/dev/null)
+			new_hash=$(printf '%s' "${new_hash}" | sed 's|^\$2b\$|$2a$|')
 			case "${new_hash}" in
 			'$2a$10$'*)
 				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖

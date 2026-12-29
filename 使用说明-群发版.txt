@@ -1,10 +1,10 @@
-【AdGuard Home 插件 v1.3.9】全家去广告 DNS
+【AdGuard Home 插件 v1.4.0】全家去广告 DNS
 
 项目仓库：https://github.com/kylin10785/adguardhome-plugin
 适用：华硕官改/梅林改固件（带软件中心），三个包按机型选一个，软件中心离线安装：
-- adguardhome_mtk_v1.3.9.tar.gz —— 联发科机型：天选 TX-AX6000、TUF-AX4200/AX6000、RT-AX59U 等
-- adguardhome_hnd_arm64_v1.3.9.tar.gz —— 博通 64 位机型：RT-AX86U、GT-AX6000、RT-AX86U Pro、RT-AX88U、RT-AC86U、GT-AX11000、RT-BE88U 等
-- adguardhome_hnd_arm32_v1.3.9.tar.gz —— 博通 32 位机型：RT-AX82U、RT-AX56U、RT-AX58U、TUF-AX3000/AX5400、GS-AX5400 等
+- adguardhome_mtk_v1.4.0.tar.gz —— 联发科机型：天选 TX-AX6000、TUF-AX4200/AX6000、RT-AX59U 等
+- adguardhome_hnd_arm64_v1.4.0.tar.gz —— 博通 64 位机型：RT-AX86U、GT-AX6000、RT-AX86U Pro、RT-AX88U、RT-AC86U、GT-AX11000、RT-BE88U 等
+- adguardhome_hnd_arm32_v1.4.0.tar.gz —— 博通 32 位机型：RT-AX82U、RT-AX56U、RT-AX58U、TUF-AX3000/AX5400、GS-AX5400 等
 下错包安装时会自动报错拦截（核心跑不起来就不装），换另一个包重装即可，不会装坏。
 空间：安装需剩余 ≥12MB，建议 ≥30MB 再长期用（本体约 8MB，规则+统计几 MB）。
 
@@ -19,7 +19,7 @@
 - 用 fancyss/MC 的注意：先在插件页把「接管全家 DNS」关掉（点「保存 & 应用」生效），再串联——fancyss 把「中国DNS-1」改自定义 127.0.0.1#5335 并取消勾选中国DNS-2/3（留着会绕过过滤）；MC 把 dns 的 nameserver 改为 127.0.0.1:5335（default-nameserver 和 proxy-server-nameserver 别动）。接管和串联只能选一种，同时开会和代理 DNS 打架。覆盖升级时接管开关保持原样，不会动已有串联。
 - 关闭插件时会自动恢复路由器原 DNS，不会断网。AGH 统计里客户端显示 127.0.0.1 属正常。
 
-在线更新（v1.3.9 新增）：
+在线更新（v1.4.0 新增）：
 - 点插件页顶栏版本号：有新版时版本号上显示红点，点开可看更新日志并一键更新（从 GitHub 仓库下载，多镜像回退，下载后校验大小与 SHA-256，覆盖升级保留配置与设置）。
 - 也可以继续用新版离线包在软件中心覆盖安装，效果一样。
 
@@ -34,6 +34,6 @@
 - 出问题先点一键自检，把自检结果 + 插件日志（「查看日志」页签底部有核心日志）截图发出来
 
 MD5:
-- adguardhome_mtk_v1.3.9.tar.gz: 7dcfdc948d2dc6445d41e0a8f6d2d17c
-- adguardhome_hnd_arm64_v1.3.9.tar.gz: 6d8578e259aa32c436283ba60f71229b
-- adguardhome_hnd_arm32_v1.3.9.tar.gz: 8f658d56cf3a7485b3fa4117dd75fc9e
+- adguardhome_mtk_v1.4.0.tar.gz: 8cea2a1cb4c2668a49c10e4f9546e697
+- adguardhome_hnd_arm64_v1.4.0.tar.gz: 60e93c5079915549018b1b640e3109a2
+- adguardhome_hnd_arm32_v1.4.0.tar.gz: 692c0dae44ed55c070e8a2e59254fd19

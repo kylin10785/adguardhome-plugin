@@ -1,9 +1,9 @@
 {
-  "version": "1.3.9",
-  "changelog": "1.3.9: 修复页面加载失败；改密码浏览器端算哈希。",
+  "version": "1.4.0",
+  "changelog": "1.4.0: 修复改管理员密码哈希格式。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.3.9.tar.gz", "size": 8068715, "sha256": "93353ea280889891325a637fbd24af1ae0910a8346cdd477d525669d0d682649"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.9.tar.gz", "size": 8094102, "sha256": "ea41f59793b4610656b80a584f25379907f4854f167212fb8a42832de31a0003"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.9.tar.gz", "size": 8068715, "sha256": "9a7e4fcc43fbeaee28e2b4044e624d04e81cd4a081df1c2df85b063c1f6823ab"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.0.tar.gz", "size": 8068769, "sha256": "aaab248f48d50bc143172b789071ca139b0bea4fb6077ec9cad0fb8ec91b981a"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.0.tar.gz", "size": 8094161, "sha256": "59e6c07ea6114c2f1f5b773572704fb350e49ccf54e15d28dbbcc79ba490b498"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.0.tar.gz", "size": 8068768, "sha256": "4188521d0f77eacb92cd313be061e26cf3c8291cfe4915fe81823426f53fe733"}
   }
 }
