@@ -1,9 +1,9 @@
 {
-  "version": "1.3.7",
-  "changelog": "1.3.7: 探针改未压缩版，修复改管理员密码不生效；密码行显示当前密码弹窗修改。",
+  "version": "1.3.8",
+  "changelog": "1.3.8: 改管理员密码改浏览器端算哈希，修复探针运行失败机型改不了。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.3.7.tar.gz", "size": 8059440, "sha256": "e99156e0a8650da31742058036aeb3c084e26b4a8c17e698d591c31d6b3866d6"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.7.tar.gz", "size": 8084145, "sha256": "bba7884f3e757f63f6da0e7281e88677f7e9330ebf2cd57ffbec9340c65882d3"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.7.tar.gz", "size": 8059439, "sha256": "ac2cef03d03ed5d4e64e62f1089c5f8a8ab2e4f0bff36018b640dc80f8fb30d8"}
+    "mtk": {"file": "adguardhome_mtk_v1.3.8.tar.gz", "size": 8059350, "sha256": "778d6138363d0120c719f216d5f5a1aa42695dc5e01d098934504578be8606c1"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.8.tar.gz", "size": 8084055, "sha256": "830352a4190338e30fd1ace01c431e6f6266248b9a1118ea062911981167ee50"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.8.tar.gz", "size": 8059349, "sha256": "3edd1a09b429d19c1c403e61789a80aac12f2c436103c5821a6c3fbc9e973176"}
   }
 }

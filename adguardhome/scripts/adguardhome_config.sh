@@ -858,17 +858,13 @@ set_admin_pwd)
 	{
 		if [ ! -f "${CONF_FILE}" ]; then
 			echo_date "尚未初始化，无法修改管理员密码。"
-		elif [ -z "${adguardhome_new_password_b64}" ]; then
+		elif [ -z "${adguardhome_new_hash_b64}" ]; then
 			echo_date "新密码为空，已取消。"
 		else
-			local new_hash=$(printf '%s' "${adguardhome_new_password_b64}" | ${PROBE_PATH} hashpw64 2>/tmp/agh_hashpw_err.txt)
-			local hash_rc=$?
-			if [ -z "${new_hash}" ]; then
-				echo_date "探针算哈希失败（收到 ${#adguardhome_new_password_b64} 字符，退出码 ${hash_rc}，探针输出：$(cat /tmp/agh_hashpw_err.txt 2>/dev/null)），尝试备用方式..."
-				local plain_pwd=$(printf '%s' "${adguardhome_new_password_b64}" | base64 -d 2>/dev/null)
-				[ -n "${plain_pwd}" ] && new_hash=$(printf '%s' "${plain_pwd}" | ${PROBE_PATH} hashpw 2>/dev/null)
-			fi
-			if [ -n "${new_hash}" ]; then
+			local new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | base64 -d 2>/dev/null)
+			[ -z "${new_hash}" ] && new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | openssl enc -base64 -d -A 2>/dev/null)
+			case "${new_hash}" in
+			'$2a$10$'*)
 				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖
 				close_agh_process
 				awk -v h="${new_hash}" 'BEGIN{d=0} !d && /^[[:space:]]*password: /{sub(/password: .*/, "password: " h); d=1} {print}' ${CONF_FILE} > ${CONF_FILE}.tmp && mv ${CONF_FILE}.tmp ${CONF_FILE}
@@ -885,13 +881,15 @@ set_admin_pwd)
 						start_agh
 					fi
 				fi
-			else
-				echo_date "密码修改失败：新密码至少 8 位。"
-			fi
+				;;
+			*)
+				echo_date "密码修改失败：哈希格式不对，未做改动。"
+				;;
+			esac
 		fi
 		echo DD01N05S
 	} | tee -a ${LOG_FILE}
-	dbus remove adguardhome_new_password_b64 >/dev/null 2>&1
+	dbus remove adguardhome_new_hash_b64 >/dev/null 2>&1
 	unset_lock
 	;;
 esac
