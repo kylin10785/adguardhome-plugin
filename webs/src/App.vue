@@ -4,9 +4,8 @@
     <div class="agh-hd">
       <h1>{{ model }} AdGuard Home 插件</h1>
       <span class="agh-pkg">{{ pkgName }}</span>
-      <span class="agh-ver">v{{ pluginVersion }}</span>
+      <span class="agh-ver agh-verbtn" title="点击检查更新" @click="openUpdate">v{{ pluginVersion }}<span v-if="updateInfo && updateInfo.has_update" class="agh-upddot"></span></span>
       <span class="agh-sp"></span>
-      <button type="button" class="agh-gbtn agh-updbtn" @click="openUpdate">检查更新<span v-if="updateInfo && updateInfo.has_update" class="agh-upddot"></span></button>
       <button type="button" class="agh-gbtn" @click="showChangelog = true">更新日志</button>
       <button type="button" class="agh-btn" @click="backToSoftCenter">← 返回软件中心</button>
     </div>
@@ -170,7 +169,7 @@
       <div class="agh-doc">
         <p>1. 首次开启后，点状态卡上的<em>访问后台</em>完成初始化向导：⚠ 向导在端口步骤预填的是 80 / 53，<em>必须改成后台 3000、DNS 5335</em>，否则会和路由器后台与现有 DNS 冲突；再设置管理员账号密码（别用弱密码）。向导完成后回本页点一次<em>重启插件</em>，插件会按本页设置再次校正端口，并套用预置的阿里/腾讯 DoH 上游与过滤表。</p>
         <p>2. <em>接管全家 DNS</em>默认开启：向导完成后回本页点「重启插件」，全家设备自动走过滤，不用逐台改 DNS（系统 DNS 设置不带端口，单台设备指不到 5335），也不用代理插件。用 fancyss/MC 的用户请先<em>关闭该开关</em>再串联：fancyss 把「中国DNS-1」改为自定义 127.0.0.1#5335 并<em>取消勾选中国DNS-2/3</em>（留着会绕过过滤）；MC 把 dns 的 nameserver 改为 127.0.0.1:5335。接管/串联前请确认一键自检四项全 ✓；关闭插件时会自动恢复路由器原 DNS。</p>
-        <p>3. 插件已禁用内核自动更新：官方原版二进制约 33MB，空间有限。插件升级点顶栏<em>检查更新</em>即可在线一键更新（从 GitHub 仓库下载，覆盖升级保留配置与设置），也可以用新版离线包在软件中心覆盖安装。</p>
+        <p>3. 插件已禁用内核自动更新：官方原版二进制约 33MB，空间有限。插件升级点顶栏<em>版本号</em>即可在线一键更新（从 GitHub 仓库下载，覆盖升级保留配置与设置），也可以用新版离线包在软件中心覆盖安装。</p>
         <p>4. 若无必要请务必不要开启<em>外网访问后台</em>!!!</p>
         <p>5. 状态卡上的<em>一键自检</em>会真实发出 DNS 查询，验证解析与拦截是否真的在工作；重置或升级插件前，建议先在「备份与恢复」里下载一份配置。</p>
         <p>6. 查询日志默认关闭（开启后只保留 24 小时）以防撑爆存储空间，统计保留 7 天占用很小。出问题先点<em>一键自检</em>，把自检结果和「查看日志」截图发出来，方便定位。</p>
@@ -198,7 +197,9 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
-          <p><b>v1.2.0</b>：新增在线更新：顶栏「检查更新」从 GitHub 仓库下载新版（多镜像回退、大小与 SHA-256 校验）一键升级；有新版时按钮上显示红点。项目仓库 github.com/kylin10785/adguardhome-plugin。</p>
+          <p><b>v1.2.2</b>：在线更新验证版，功能同 v1.2.1。</p>
+          <p><b>v1.2.1</b>：去掉检查更新按钮，点顶栏版本号检查/更新（同 fancyss）；检查失败时弹窗显示下载日志方便定位。</p>
+          <p><b>v1.2.0</b>：新增在线更新：点顶栏版本号从 GitHub 仓库下载新版（多镜像回退、大小与 SHA-256 校验）一键升级；有新版时版本号上显示红点。项目仓库 github.com/kylin10785/adguardhome-plugin。</p>
           <p><b>v1.1.11</b>：jffs2 机型（博通）统计/会话定期备份回 jffs，重启不再清零；核心日志可在「查看日志」底部查看。</p>
           <p><b>v1.1.6</b>：界面细节打磨：去掉帮助按钮与重复的空间占用行，保存按钮显示未保存修改，端口填写校验。</p>
           <p><b>v1.1.0</b>：插件页界面改版（仿 fancyss 3.7.0 设计，Vue 重写）：状态大卡 + 解析延迟/内存/AGH 占用/规则更新指标、四皮肤自动切换、页签化设置。功能与后端不变，覆盖升级保留现有配置与设置。</p>
@@ -307,7 +308,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.0' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.2' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -592,7 +593,10 @@ export default {
           if (!txt || !txt.trim()) continue
           const info = JSON.parse(txt)
           this.updateInfo = info
-          if (!info.ok && manual) this.updateError = info.error || '检查更新失败，请重试'
+          if (!info.ok && manual) {
+            this.updateError = info.error || '检查更新失败，请重试'
+            try { this.updateLog = await getTempText('/_temp/agh_update_log.txt') } catch (e) { /* ignore */ }
+          }
           return
         }
         if (manual) this.updateError = '检查更新超时，请检查路由器网络后重试'
@@ -657,6 +661,7 @@ export default {
   border: 1px solid var(--agh-brand-border); border-radius: var(--agh-radius-sm);
   padding: 2px 9px; color: var(--agh-text-2); font-size: 12px; background: var(--agh-brand-soft);
 }
+.agh-verbtn { cursor: pointer; position: relative; }
 .agh-ver {
   border: 1px solid var(--agh-brand); color: var(--agh-brand-text);
   border-radius: var(--agh-radius-pill); padding: 1px 10px; font-size: 12px;

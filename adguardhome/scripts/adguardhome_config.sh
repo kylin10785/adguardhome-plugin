@@ -578,10 +578,15 @@ fetch_url(){
 	repo=$(echo "${rest}" | cut -d/ -f2)
 	branch=$(echo "${rest}" | cut -d/ -f3)
 	path=$(echo "${rest}" | cut -d/ -f4-)
-	if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+	local dl=""
+	if command -v curl >/dev/null 2>&1; then dl="curl"
+	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
+	elif command -v wget >/dev/null 2>&1; then dl="wget"
+	else
 		echo_date "系统里没有 curl 也没有 wget，无法在线下载，请改用离线包更新。"
 		return 1
 	fi
+	echo_date "下载工具：${dl}"
 	for name in github fastly gcore ghfast ghproxy; do
 		case "${name}" in
 		github) url="${raw}" ;;
@@ -591,16 +596,17 @@ fetch_url(){
 		ghproxy) url="https://gh-proxy.com/${raw}" ;;
 		esac
 		rm -f "${out}"
-		if command -v curl >/dev/null 2>&1; then
-			curl -fsSLk --connect-timeout 8 --max-time "${maxt}" -o "${out}" "${url}" >/dev/null 2>&1
+		local rc=0
+		if [ "${dl}" = "wget" ]; then
+			wget --no-check-certificate -T "${maxt}" -O "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		else
-			wget -q -O "${out}" "${url}" >/dev/null 2>&1
+			${dl} -fsSLk --connect-timeout 8 --max-time "${maxt}" -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		fi
 		if [ -s "${out}" ]; then
 			echo_date "下载源 ${name} 成功。"
 			return 0
 		fi
-		echo_date "下载源 ${name} 失败，尝试下一个..."
+		echo_date "下载源 ${name} 失败（rc=${rc}：$(tail -n 1 /tmp/agh_dl_err.txt 2>/dev/null)），尝试下一个..."
 	done
 	return 1
 }
@@ -645,7 +651,8 @@ check_update_run(){
 check_update(){
 	mkdir -p /tmp/upload
 	rm -f ${UPDATE_JSON}
-	sh /koolshare/scripts/adguardhome_config.sh __check_update_run >/tmp/agh_update_check.log 2>&1 </dev/null &
+	true > ${UPDATE_LOG}
+	sh /koolshare/scripts/adguardhome_config.sh __check_update_run >>${UPDATE_LOG} 2>&1 </dev/null &
 	http_response "started"
 }
 
