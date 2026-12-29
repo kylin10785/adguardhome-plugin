@@ -34,6 +34,6 @@
 - 出问题先点一键自检，把自检结果 + 插件日志（「查看日志」页签底部有核心日志）截图发出来
 
 MD5:
-- adguardhome_mtk_v1.4.12.tar.gz: 6af9087fbb9466196d82df8c31432b56
-- adguardhome_hnd_arm64_v1.4.12.tar.gz: 5def8254a055e2e522e01fb77d37b8a9
-- adguardhome_hnd_arm32_v1.4.12.tar.gz: 91fd075f88a14b817240e96dd224c449
+- adguardhome_mtk_v1.4.12.tar.gz: 9de8dc24ac29e06356b299ab8cc97794
+- adguardhome_hnd_arm64_v1.4.12.tar.gz: 92f04fd1403825a9a4b06972261895ab
+- adguardhome_hnd_arm32_v1.4.12.tar.gz: eaae58eb1d00dfe76e9a61cff7b5967d

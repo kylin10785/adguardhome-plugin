@@ -12,6 +12,6 @@
     "tags": "工具 DNS 去广告",
     "title": "AdGuard Home",
     "version": "1.4.12",
-    "build_date": "2026-12-30_00:20:29",
-    "md5": "91fd075f88a14b817240e96dd224c449"
+    "build_date": "2026-12-30_00:21:59",
+    "md5": "eaae58eb1d00dfe76e9a61cff7b5967d"
 }

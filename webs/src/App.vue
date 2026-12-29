@@ -213,7 +213,7 @@
     </div>
 
     <!-- 底部保存 -->
-    <div v-if="tab === 'basic'" class="agh-foot">
+    <div v-if="tab === 'set'" class="agh-foot">
       <button type="button" class="agh-btn agh-pri" :disabled="busy" @click="saveApply">保存 &amp; 应用{{ dirty ? '（有未保存修改）' : '' }}</button>
     </div>
 
