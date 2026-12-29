@@ -133,12 +133,6 @@
           <span class="agh-rd agh-acct-tip">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '后台本身没有改密码功能，在这里改' }}</span>
         </div>
       </div>
-      <div class="agh-row">
-        <span class="agh-rt">过滤规则</span>
-        <button type="button" class="agh-btn" :disabled="!enabled" @click="openPanel('#filters')">打开后台过滤器设置</button>
-        <button type="button" class="agh-btn" :disabled="!enabled" @click="openPanel('#settings')">打开后台 DNS 设置</button>
-        <span class="agh-rd">预置 AdGuard DNS filter + anti-AD，规则增删与白名单在 AGH 后台操作；误杀正常网站时在自定义过滤规则里加 @@||域名^</span>
-      </div>
     </div>
 
     <!-- 备份与恢复 -->
@@ -154,15 +148,7 @@
         <button type="button" class="agh-btn" :disabled="!enabled || busy" @click="restoreConfig">恢复并重启</button>
         <span class="agh-rd">恢复后管理员账号以备份文件为准，恢复将直接覆盖当前配置</span>
       </div>
-      <div class="agh-row">
-        <span class="agh-rt">重置</span>
-        <div class="agh-resetbox">
-          <label class="agh-checkline"><input type="checkbox" v-model="form.reset_data" :disabled="!enabled" /> 清空统计数据与查询日志</label>
-          <label class="agh-checkline"><input type="checkbox" v-model="form.reset_config" :disabled="!enabled" /> 重置全部配置（恢复初始化向导，管理员账号一并清除）</label>
-        </div>
-        <button type="button" class="agh-btn agh-btn-danger" :disabled="!enabled || busy" @click="doReset">重置选中的项目</button>
-      </div>
-      <div v-if="!enabled" class="agh-row"><span class="agh-rd">插件未开启，开启后可备份 / 恢复 / 重置。</span></div>
+      <div v-if="!enabled" class="agh-row"><span class="agh-rd">插件未开启，开启后可备份 / 恢复。</span></div>
     </div>
 
     <!-- 使用说明 -->
@@ -172,7 +158,7 @@
         <p>2. <em>接管全家 DNS</em>默认开启：向导完成后回本页点「重启插件」，全家设备自动走过滤，不用逐台改 DNS（系统 DNS 设置不带端口，单台设备指不到 5335），也不用代理插件。用 fancyss/MC 的用户请先<em>关闭该开关</em>再串联：fancyss 把「中国DNS-1」改为自定义 127.0.0.1#5335 并<em>取消勾选中国DNS-2/3</em>（留着会绕过过滤）；MC 把 dns 的 nameserver 改为 127.0.0.1:5335。接管/串联前请确认一键自检四项全 ✓；关闭插件时会自动恢复路由器原 DNS。</p>
         <p>3. 插件已禁用内核自动更新：官方原版二进制约 33MB，空间有限。插件升级点顶栏<em>版本号</em>即可在线一键更新（从 GitHub 仓库下载，覆盖升级保留配置与设置），也可以用新版离线包在软件中心覆盖安装。</p>
         <p>4. 若无必要请务必不要开启<em>外网访问后台</em>!!!</p>
-        <p>5. 状态卡上的<em>一键自检</em>会真实发出 DNS 查询，验证解析与拦截是否真的在工作；重置或升级插件前，建议先在「备份与恢复」里下载一份配置。</p>
+        <p>5. 状态卡上的<em>一键自检</em>会真实发出 DNS 查询，验证解析与拦截是否真的在工作；升级插件前，建议先在「备份与恢复」里下载一份配置。</p>
         <p>6. 查询日志默认关闭（开启后只保留 24 小时）以防撑爆存储空间，统计保留 7 天占用很小。出问题先点<em>一键自检</em>，把自检结果和「查看日志」截图发出来，方便定位。</p>
         <p>AdGuard Home 是一款全网级别的广告与追踪拦截 DNS 服务器，为全家设备过滤广告、追踪与恶意域名。<a class="agh-link" href="https://github.com/AdguardTeam/AdGuardHome" target="_blank" rel="noopener">AdGuard Home 官方项目地址</a></p>
       </div>
@@ -181,7 +167,7 @@
     <!-- 查看日志 -->
     <div v-if="tab === 'log'" class="agh-panel">
       <div class="agh-logbar">
-        <span class="agh-rd">插件操作日志（开启 / 重启 / 恢复 / 重置后自动刷新）</span>
+        <span class="agh-rd">插件操作日志（开启 / 重启 / 恢复后自动刷新）</span>
         <span class="agh-sp"></span>
         <button type="button" class="agh-btn" @click="loadLog(false)">刷新日志</button>
       </div>
@@ -209,6 +195,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.14</b>：去掉重置行与跳后台过滤器/DNS 设置按钮。</p>
           <p><b>v1.4.13</b>：删掉过滤规则页签，跳后台按钮挪到基本设置。</p>
           <p><b>v1.4.12</b>：保存&应用按钮只在基本设置页显示。</p>
           <p><b>v1.4.11</b>：弹窗点外部不再关闭，只能点按钮关。</p>
@@ -357,7 +344,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.13' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.14' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

@@ -1,9 +1,9 @@
 {
-  "version": "1.4.13",
-  "changelog": "1.4.13: 删掉过滤规则页签，跳后台按钮挪到基本设置。",
+  "version": "1.4.14",
+  "changelog": "1.4.14: 去掉重置行与跳后台按钮。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.13.tar.gz", "size": 8068952, "sha256": "0c2c8a2038dc7f451ba9d2ae08976a57df70ce460754adf4251b4b961a22e00c"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.13.tar.gz", "size": 8094257, "sha256": "9b9fc0c27106f45ca7f94077f502b37647f2683a73ce9ac07b6fd72e4dd3d343"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.13.tar.gz", "size": 8068951, "sha256": "ba3addfdb64857a4fec32f4de4a18d8e71caa41b5490d0a6ef878bf0105917f0"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.14.tar.gz", "size": 8068551, "sha256": "8a59529cf05b9f21d252f99e1234f741d711f5a00d2b771a2bbabcf47a58820c"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.14.tar.gz", "size": 8093843, "sha256": "d9f95b5c9b2979ee1a1bbaa67b43568d210d73e9aa000793986c3add9cf429bc"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.14.tar.gz", "size": 8068550, "sha256": "2219ecb86ef226b69280059900d77a1c7d842fc9c2f2acc778cf4f728b09b532"}
   }
 }
