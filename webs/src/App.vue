@@ -192,11 +192,23 @@
       <button type="button" class="agh-btn agh-pri" :disabled="busy" @click="saveApply">保存 &amp; 应用{{ dirty ? '（有未保存修改）' : '' }}</button>
     </div>
 
+    <!-- 页面内确认弹窗（替代浏览器原生 confirm/alert） -->
+    <div v-if="confirmBox.show" class="agh-mask agh-mask-top" @click.self="resolveConfirm(false)">
+      <div class="agh-modal agh-modal-sm">
+        <div class="agh-modal-bd agh-confirm-bd">{{ confirmBox.text }}</div>
+        <div class="agh-confirm-ft">
+          <button v-if="!confirmBox.okOnly" type="button" class="agh-btn" @click="resolveConfirm(false)">取消</button>
+          <button type="button" class="agh-btn agh-pri" @click="resolveConfirm(true)">确定</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 更新日志弹窗 -->
     <div v-if="showChangelog" class="agh-mask" @click.self="showChangelog = false">
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.2.9</b>：确认/提示弹窗改为页面内样式，不再用浏览器原生弹窗。</p>
           <p><b>v1.2.8</b>：恢复配置不再自动备份当前配置，直接覆盖。</p>
           <p><b>v1.2.7</b>：更新索引优先走 api.github.com 拉取，避开 raw/jsdelivr 的 CDN 旧缓存。</p>
           <p><b>v1.2.6</b>：顶栏尺寸按 fancyss 源码对齐（标题 16px、标签 11px 等宽字体、按钮 23/26px 高）；有新版时版本号变橙色并显示目标版本。</p>
@@ -283,6 +295,7 @@ export default {
       logText: '',
       busy: false,
       clock: '',
+      confirmBox: { show: false, text: '', okOnly: false, resolve: null },
       savedSnapshot: ''
     }
   },
@@ -314,7 +327,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.8' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.9' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -376,6 +389,21 @@ export default {
     clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3); clearInterval(this._t4)
   },
   methods: {
+    askConfirm(text) {
+      return new Promise((resolve) => {
+        this.confirmBox = { show: true, text, okOnly: false, resolve }
+      })
+    },
+    askAlert(text) {
+      return new Promise((resolve) => {
+        this.confirmBox = { show: true, text, okOnly: true, resolve }
+      })
+    },
+    resolveConfirm(ok) {
+      const r = this.confirmBox.resolve
+      this.confirmBox = { show: false, text: '', okOnly: false, resolve: null }
+      if (r) r(ok)
+    },
     tickClock() {
       const d = new Date()
       const p = (n) => ('0' + n).slice(-2)
@@ -445,9 +473,9 @@ export default {
       if (this.busy) return
       const dp = parseInt(this.form.dns_port, 10)
       const wp = parseInt(this.form.web_port, 10)
-      if (!(dp >= 1 && dp <= 65535) || !(wp >= 1 && wp <= 65535)) { alert('端口必须是 1-65535 的数字！'); return }
-      if (dp === wp) { alert('DNS 端口和后台端口不能相同！'); return }
-      if ((dp === 53 || wp === 80) && !confirm('DNS 53 / 后台 80 会和路由器自身服务冲突，确定要用这个端口吗？')) return
+      if (!(dp >= 1 && dp <= 65535) || !(wp >= 1 && wp <= 65535)) { await this.askAlert('端口必须是 1-65535 的数字！'); return }
+      if (dp === wp) { await this.askAlert('DNS 端口和后台端口不能相同！'); return }
+      if ((dp === 53 || wp === 80) && !(await this.askConfirm('DNS 53 / 后台 80 会和路由器自身服务冲突，确定要用这个端口吗？'))) return
       this.busy = true
       try {
         await postAction(['web_submit'], this.fieldsFor(flag))
@@ -468,13 +496,13 @@ export default {
       if (this.busy) return
       this.save(this.enabled ? 0 : 1)
     },
-    doReset() {
+    async doReset() {
       if (!this.form.reset_data && !this.form.reset_config) {
-        alert('请先勾选要重置的项目！')
+        await this.askAlert('请先勾选要重置的项目！')
         return
       }
       if (this.form.reset_config &&
-        !confirm('确定要重置全部配置吗？管理员账号密码一并清除，恢复初始化向导。')) return
+        !(await this.askConfirm('确定要重置全部配置吗？管理员账号密码一并清除，恢复初始化向导。'))) return
       this.save(3)
     },
     async pollLog() {
@@ -561,18 +589,18 @@ export default {
         this.backupTip = '备份请求失败，请重试'
       }
     },
-    restoreConfig() {
+    async restoreConfig() {
       const input = this.$refs.restoreFile
       const f = input && input.files && input.files[0]
       if (!f) {
-        alert('请先选择要恢复的 AdGuardHome.yaml 文件！')
+        await this.askAlert('请先选择要恢复的 AdGuardHome.yaml 文件！')
         return
       }
       if (f.size > 262144) {
-        alert('文件过大，不像 AdGuard Home 配置文件！')
+        await this.askAlert('文件过大，不像 AdGuard Home 配置文件！')
         return
       }
-      if (!confirm('确定要用所选文件恢复配置吗？将直接覆盖当前配置，恢复后重启 AdGuard Home。')) return
+      if (!(await this.askConfirm('确定要用所选文件恢复配置吗？将直接覆盖当前配置，恢复后重启 AdGuard Home。'))) return
       const reader = new FileReader()
       reader.onload = async () => {
         const b64 = btoa(unescape(encodeURIComponent(reader.result)))
@@ -630,7 +658,7 @@ export default {
     },
     async doUpdate() {
       if (!this.canUpdate) return
-      if (!confirm('确定要在线更新到 v' + this.updateInfo.latest + ' 吗？更新期间插件会短暂重启，配置与设置保留。')) return
+      if (!(await this.askConfirm('确定要在线更新到 v' + this.updateInfo.latest + ' 吗？更新期间插件会短暂重启，配置与设置保留。'))) return
       this.updating = true
       this.updateDone = false
       this.updateError = ''
@@ -868,6 +896,10 @@ export default {
 .agh-modal-bd { padding: 12px 16px; line-height: 1.85; color: var(--agh-text-2); font-size: 12.5px; }
 .agh-modal-bd p { margin: 0 0 8px; }
 .agh-modal-bd b { color: var(--agh-brand-text); }
+.agh-mask-top { z-index: 400; }
+.agh-modal-sm { width: 380px; }
+.agh-confirm-bd { padding: 18px 18px 6px; font-size: 13.5px; color: var(--agh-text); line-height: 1.7; }
+.agh-confirm-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
 .agh-updbtn { position: relative; }
 .agh-ver.is-upgrade {
   border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14);
