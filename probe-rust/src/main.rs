@@ -1,5 +1,6 @@
 use std::env;
-use std::net::UdpSocket;
+use std::io::{Read, Write};
+use std::net::{TcpStream, UdpSocket};
 use std::process::exit;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -41,10 +42,79 @@ fn be16(msg: &[u8], off: usize) -> u16 {
     u16::from_be_bytes([msg[off], msg[off + 1]])
 }
 
+// 自动走完 AGH 首次初始化向导：生成随机管理员密码，POST /control/install/configure
+// 用法: agh-probe wizard <web_port> <dns_port>，成功时 stdout 打印生成的密码
+fn gen_password() -> String {
+    const CHARS: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let mut buf = [0u8; 12];
+    if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
+        let _ = f.read_exact(&mut buf);
+    } else {
+        let n = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        for (i, b) in buf.iter_mut().enumerate() {
+            *b = (n >> (i % 16 * 8)) as u8;
+        }
+    }
+    buf.iter()
+        .map(|b| CHARS[(*b as usize) % CHARS.len()] as char)
+        .collect()
+}
+
+fn wizard(web_port: u16, dns_port: u16) -> i32 {
+    let password = gen_password();
+    let body = format!(
+        "{{\"username\":\"admin\",\"password\":\"{}\",\"web\":{{\"ip\":\"0.0.0.0\",\"port\":{}}},\"dns\":{{\"ip\":\"0.0.0.0\",\"port\":{}}}}}",
+        password, web_port, dns_port
+    );
+    let req = format!(
+        "POST /control/install/configure HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+        web_port,
+        body.len(),
+        body
+    );
+    // 向导进程刚启动时端口未就绪，最多重试约 60 秒
+    for _ in 0..60 {
+        if let Ok(mut stream) =
+            TcpStream::connect_timeout(&std::net::SocketAddr::from(([127, 0, 0, 1], web_port)), Duration::from_secs(2))
+        {
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+            let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+            if stream.write_all(req.as_bytes()).is_ok() {
+                let mut resp = String::new();
+                let _ = stream.read_to_string(&mut resp);
+                if resp.starts_with("HTTP/1.1 200") || resp.starts_with("HTTP/1.0 200") {
+                    println!("{}", password);
+                    return 0;
+                }
+                // 已配置过（非向导模式）等情况直接失败，不重试
+                if resp.starts_with("HTTP/") {
+                    eprintln!("configure rejected: {}", resp.lines().next().unwrap_or(""));
+                    return 1;
+                }
+            }
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    eprintln!("wizard timeout");
+    1
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 4 && args[1] == "wizard" {
+        let web: u16 = args[2].parse().unwrap_or(0);
+        let dns: u16 = args[3].parse().unwrap_or(0);
+        if web == 0 || dns == 0 {
+            eprintln!("bad port");
+            exit(2);
+        }
+        exit(wizard(web, dns));
+    }
     if args.len() != 3 {
-        eprintln!("usage: agh-probe <port> <domain>");
+        eprintln!("usage: agh-probe <port> <domain> | agh-probe wizard <web_port> <dns_port>");
         exit(2);
     }
     let port: i64 = match args[1].parse() {

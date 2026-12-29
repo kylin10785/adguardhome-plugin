@@ -153,7 +153,7 @@ apply_preset_once(){
 apply_config(){
 	get_ports
 	if [ ! -f "${CONF_FILE}" ]; then
-		echo_date "未发现配置文件，进入首次初始化向导模式：打开后台向导后，端口步骤请将后台端口设为${WEB_PORT}、DNS端口设为${DNS_PORT}，并设置管理员账号密码..."
+		echo_date "未发现配置文件，将自动完成首次初始化（后台端口 ${WEB_PORT}、DNS 端口 ${DNS_PORT}，随机管理员密码显示在插件页）..."
 		return
 	fi
 	apply_preset_once
@@ -530,13 +530,29 @@ start_agh(){
 	apply_config
 	read_version
 	start_agh_process
+	if [ ! -f "${CONF_FILE}" ]; then
+		# 首次初始化：Rust 探针自动走完向导（端口按插件设置，随机管理员密码）
+		get_ports
+		echo_date "首次初始化：自动完成向导（后台端口 ${WEB_PORT}、DNS 端口 ${DNS_PORT}）..."
+		local init_pwd=$(${PROBE_PATH} wizard ${WEB_PORT} ${DNS_PORT} 2>/dev/null)
+		if [ -n "${init_pwd}" ] && [ -f "${CONF_FILE}" ]; then
+			dbus set adguardhome_init_password="${init_pwd}"
+			echo_date "初始化完成：管理员账号 admin，初始密码已显示在插件页，请登录后台后尽快修改。"
+			# 重启套用预置优化与插件设置
+			close_agh_process
+			apply_config
+			start_agh_process
+		else
+			echo_date "自动初始化失败，请打开后台向导手动完成：端口步骤将后台端口设为 ${WEB_PORT}、DNS 端口设为 ${DNS_PORT}。"
+		fi
+	fi
 	if [ "${adguardhome_takeover}" == "1" ]; then
 		if [ -f "${CONF_FILE}" ] && [ -n "$(get_pid)" ]; then
 			echo_date "接管全家 DNS：dnsmasq 转发至 AdGuard Home（127.0.0.1#${DNS_PORT}），全家设备自动走过滤。"
 			apply_takeover on
 		else
 			apply_takeover off
-			echo_date "初始化向导未完成，暂不接管全家 DNS；向导完成后回插件页点「重启」生效。"
+			echo_date "初始化未完成，暂不接管全家 DNS；完成后回插件页点「重启插件」生效。"
 		fi
 	else
 		apply_takeover off
@@ -830,5 +846,9 @@ check_update)
 	;;
 do_update)
 	do_update
+	;;
+clear_init_pwd)
+	dbus remove adguardhome_init_password >/dev/null 2>&1
+	http_response "$ACTION"
 	;;
 esac

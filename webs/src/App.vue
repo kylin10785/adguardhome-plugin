@@ -11,6 +11,10 @@
     </div>
 
 
+    <div v-if="dbus.adguardhome_init_password" class="agh-initpwd">
+      <span>首次初始化完成：后台管理员账号 <b>admin</b>，初始密码 <b class="agh-mono">{{ dbus.adguardhome_init_password }}</b>，请登录后台后尽快修改。</span>
+      <button type="button" class="agh-btn" @click="clearInitPwd">我已修改</button>
+    </div>
     <!-- 状态大卡 -->
     <div class="agh-hero">
       <svg class="agh-globe" width="250" height="250" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.7" aria-hidden="true">
@@ -208,6 +212,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.0</b>：首次安装自动完成初始化向导（端口按插件设置、随机管理员密码显示在插件页），不用再手动进向导改端口。</p>
           <p><b>v1.2.9</b>：确认/提示弹窗改为页面内样式，不再用浏览器原生弹窗。</p>
           <p><b>v1.2.8</b>：恢复配置不再自动备份当前配置，直接覆盖。</p>
           <p><b>v1.2.7</b>：更新索引优先走 api.github.com 拉取，避开 raw/jsdelivr 的 CDN 旧缓存。</p>
@@ -327,7 +332,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.9' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.0' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -389,6 +394,10 @@ export default {
     clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3); clearInterval(this._t4)
   },
   methods: {
+    async clearInitPwd() {
+      try { await postAction(['clear_init_pwd']) } catch (e) { /* ignore */ }
+      this.refreshDbus()
+    },
     askConfirm(text) {
       return new Promise((resolve) => {
         this.confirmBox = { show: true, text, okOnly: false, resolve }
@@ -899,6 +908,13 @@ export default {
 .agh-mask-top { z-index: 400; }
 .agh-modal-sm { width: 380px; }
 .agh-confirm-bd { padding: 18px 18px 6px; font-size: 13.5px; color: var(--agh-text); line-height: 1.7; }
+.agh-initpwd {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 10px 16px 0; padding: 10px 14px; font-size: 12.5px; line-height: 1.7;
+  color: var(--agh-warn-text); background: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.45); border-radius: var(--agh-radius);
+}
+.agh-initpwd .agh-mono { font-family: var(--agh-mono); font-size: 14px; }
 .agh-confirm-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
 .agh-updbtn { position: relative; }
 .agh-ver.is-upgrade {
