@@ -1,9 +1,9 @@
 {
-  "version": "1.2.4",
-  "changelog": "1.2.4: 在线更新实测版，功能同 1.2.3（顶栏缩小、更新走本机 SOCKS5 代理下载）。",
+  "version": "1.2.5",
+  "changelog": "1.2.5: 有新版时版本号红点不用点就亮（缓存上次检查结果，打开页面即显示）。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.2.4.tar.gz", "size": 8005363, "sha256": "8e02fc7e8654117eeb4a03494657ad7dc63463eab90d0eadd69aff3fcb9a8a8f"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.4.tar.gz", "size": 8024031, "sha256": "ee518bcbd4b324045aa58847ced423b6019b0cb44a1fb26d814baa58639fdcaa"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.4.tar.gz", "size": 8005363, "sha256": "77621715f212ee4d92057d1d4939b6a1f42d82279d5bc74f55972451b6789be4"}
+    "mtk": {"file": "adguardhome_mtk_v1.2.5.tar.gz", "size": 8005618, "sha256": "b897b6d5c5779f4f88b45ea4d29516efcac66e46562fd2538f8454441ca34261"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.5.tar.gz", "size": 8024328, "sha256": "3c5476c0a9afa2c8db3b8df4cd5e05cd740a4e3e086cbed77769e076aa329f7e"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.5.tar.gz", "size": 8005617, "sha256": "be395d5871c7e00a42bd54c584eda86dc0346714a77bdf1d257dfc8c66cea5bf"}
   }
 }

@@ -4,7 +4,7 @@
     <div class="agh-hd">
       <h1>{{ model }} AdGuard Home 插件</h1>
       <span class="agh-pkg">{{ pkgName }}</span>
-      <span class="agh-ver agh-verbtn" title="点击检查更新" @click="openUpdate">v{{ pluginVersion }}<span v-if="updateInfo && updateInfo.has_update" class="agh-upddot"></span></span>
+      <span class="agh-ver agh-verbtn" title="点击检查更新" @click="openUpdate">v{{ pluginVersion }}<span v-if="hasUpdateBadge" class="agh-upddot"></span></span>
       <span class="agh-sp"></span>
       <button type="button" class="agh-gbtn" @click="showChangelog = true">更新日志</button>
       <button type="button" class="agh-btn" @click="backToSoftCenter">← 返回软件中心</button>
@@ -197,6 +197,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.2.5</b>：有新版时版本号红点不用点就亮（缓存上次检查结果，页面打开即显示，之后静默复查）。</p>
           <p><b>v1.2.4</b>：在线更新实测版，功能同 v1.2.3。</p>
           <p><b>v1.2.3</b>：顶栏缩小（同 fancyss 密度）；在线更新下载优先走本机 SOCKS5 代理（127.0.0.1:23456，fancyss/MC 在跑时自动用，远程解析域名），直连镜像兜底。</p>
           <p><b>v1.2.2</b>：在线更新验证版，功能同 v1.2.1。</p>
@@ -310,12 +311,24 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.4' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.5' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
       if (!this.updateInfo.ok) return '获取失败'
       return 'v' + this.updateInfo.latest + (this.updateInfo.has_update ? '（有新版本）' : '（已是最新）')
+    },
+    hasUpdateBadge() {
+      if (this.updateInfo && this.updateInfo.has_update) return true
+      const latest = this.dbus.adguardhome_update_latest
+      if (!latest) return false
+      const a = String(latest).split('.').map(Number)
+      const b = String(this.pluginVersion).split('.').map(Number)
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        if ((a[i] || 0) > (b[i] || 0)) return true
+        if ((a[i] || 0) < (b[i] || 0)) return false
+      }
+      return false
     },
     canUpdate() {
       return !!(this.updateInfo && this.updateInfo.ok && this.updateInfo.has_update && !this.updating && !this.updateChecking)
@@ -351,9 +364,10 @@ export default {
     this._t1 = setInterval(this.refreshStatus, 10000)
     this._t2 = setInterval(this.refreshSysinfo, 5000)
     this._t3 = setInterval(this.tickClock, 1000)
+    this._t4 = setInterval(() => this.checkUpdate(false), 1800000)
   },
   beforeUnmount() {
-    clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3)
+    clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3); clearInterval(this._t4)
   },
   methods: {
     tickClock() {

@@ -653,6 +653,8 @@ check_update_run(){
 	if [ -n "${latest}" ] && [ "$(ver_cmp "${latest}" "${cur}")" = "1" ]; then
 		has=true
 	fi
+	# 缓存最新版本号，页面打开先按缓存亮红点（同 fancyss），再静默复查
+	[ -n "${latest}" ] && dbus set adguardhome_update_latest="${latest}" >/dev/null 2>&1
 	printf '{"ok":true,"current":"%s","latest":"%s","has_update":%s,"changelog":"%s","file":"%s","size":%s,"platform":"%s"}\n' \
 		"${cur}" "${latest}" "${has}" "$(json_escape "${changelog}")" "${file}" "${size}" "${key}" > ${UPDATE_JSON}
 }
