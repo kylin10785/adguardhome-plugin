@@ -112,6 +112,12 @@
         <input class="agh-input" type="text" maxlength="5" v-model="form.web_port" @input="cleanPort('web_port')" />
         <span class="agh-rd">默认 3000，修改后点「保存 &amp; 应用」生效</span>
       </div>
+      <div class="agh-row">
+        <span class="agh-rt">管理员密码</span>
+        <input class="agh-input agh-input-pwd" type="password" maxlength="64" v-model="newPassword" placeholder="输入新密码（至少 8 位）" autocomplete="new-password" />
+        <button type="button" class="agh-btn" :disabled="busy || !newPassword" @click="changeAdminPwd">修改密码</button>
+        <span class="agh-rd">后台本身没有改密码功能，在这里改（账号 admin，改后自动重启生效）</span>
+      </div>
     </div>
 
     <!-- 过滤规则 -->
@@ -212,6 +218,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.1</b>：基本设置新增「管理员密码」修改（后台本身没有此功能），改后自动重启生效。</p>
           <p><b>v1.3.0</b>：首次安装自动完成初始化向导（端口按插件设置、随机管理员密码显示在插件页），不用再手动进向导改端口。</p>
           <p><b>v1.2.9</b>：确认/提示弹窗改为页面内样式，不再用浏览器原生弹窗。</p>
           <p><b>v1.2.8</b>：恢复配置不再自动备份当前配置，直接覆盖。</p>
@@ -301,6 +308,7 @@ export default {
       busy: false,
       clock: '',
       confirmBox: { show: false, text: '', okOnly: false, resolve: null },
+      newPassword: '',
       savedSnapshot: ''
     }
   },
@@ -332,7 +340,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.3.0' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.1' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -394,6 +402,23 @@ export default {
     clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3); clearInterval(this._t4)
   },
   methods: {
+    async changeAdminPwd() {
+      if (this.newPassword.length < 8) { await this.askAlert('新密码至少 8 位！'); return }
+      if (!(await this.askConfirm('确定要修改后台管理员（admin）密码吗？修改后插件会自动重启生效。'))) return
+      this.busy = true
+      try {
+        await postAction(['set_admin_pwd'], { adguardhome_new_password: this.newPassword })
+        this.newPassword = ''
+        this.tab = 'log'
+        await this.pollLog()
+      } catch (e) {
+        this.logText = '请求失败，请重试'
+        this.tab = 'log'
+      } finally {
+        this.busy = false
+        this.refreshDbus(); this.refreshStatus()
+      }
+    },
     async clearInitPwd() {
       try { await postAction(['clear_init_pwd']) } catch (e) { /* ignore */ }
       this.refreshDbus()
@@ -915,6 +940,7 @@ export default {
   border: 1px solid rgba(245, 158, 11, 0.45); border-radius: var(--agh-radius);
 }
 .agh-initpwd .agh-mono { font-family: var(--agh-mono); font-size: 14px; }
+.agh-input-pwd { width: 200px; }
 .agh-confirm-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
 .agh-updbtn { position: relative; }
 .agh-ver.is-upgrade {

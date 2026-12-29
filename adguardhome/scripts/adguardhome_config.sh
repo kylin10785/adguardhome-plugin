@@ -851,4 +851,32 @@ clear_init_pwd)
 	dbus remove adguardhome_init_password >/dev/null 2>&1
 	http_response "$ACTION"
 	;;
+set_admin_pwd)
+	set_lock
+	true > ${LOG_FILE}
+	http_response "$ACTION"
+	{
+		if [ ! -f "${CONF_FILE}" ]; then
+			echo_date "尚未初始化，无法修改管理员密码。"
+		elif [ -z "${adguardhome_new_password}" ]; then
+			echo_date "新密码为空，已取消。"
+		else
+			local new_hash=$(printf '%s' "${adguardhome_new_password}" | ${PROBE_PATH} hashpw 2>/dev/null)
+			if [ -n "${new_hash}" ]; then
+				awk -v h="${new_hash}" 'BEGIN{d=0} !d && /^    password: /{print "    password: " h; d=1; next} {print}' ${CONF_FILE} > ${CONF_FILE}.tmp && mv ${CONF_FILE}.tmp ${CONF_FILE}
+				dbus remove adguardhome_init_password >/dev/null 2>&1
+				echo_date "管理员密码已修改，正在重启 AdGuard Home 生效..."
+				if [ "${adguardhome_enable}" == "1" ]; then
+					start_agh
+				fi
+				echo_date "完成，请用新密码登录后台。"
+			else
+				echo_date "密码修改失败：新密码至少 8 位。"
+			fi
+		fi
+		echo DD01N05S
+	} | tee -a ${LOG_FILE}
+	dbus remove adguardhome_new_password >/dev/null 2>&1
+	unset_lock
+	;;
 esac

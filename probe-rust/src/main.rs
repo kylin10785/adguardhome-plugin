@@ -104,6 +104,25 @@ fn wizard(web_port: u16, dns_port: u16) -> i32 {
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 2 && args[1] == "hashpw" {
+        // 从 stdin 读新密码（避免出现在进程列表），输出 bcrypt 哈希（$2a$ 前缀，AGH 认）
+        let mut pw = String::new();
+        if std::io::stdin().read_to_string(&mut pw).is_err() {
+            exit(1);
+        }
+        let pw = pw.trim_end_matches(['\n', '\r']);
+        if pw.chars().count() < 8 {
+            eprintln!("password too short");
+            exit(2);
+        }
+        match bcrypt::hash(pw, 10) {
+            Ok(h) => {
+                println!("{}", h.replacen("$2b$", "$2a$", 1));
+            }
+            Err(_) => exit(1),
+        }
+        return;
+    }
     if args.len() == 4 && args[1] == "wizard" {
         let web: u16 = args[2].parse().unwrap_or(0);
         let dns: u16 = args[3].parse().unwrap_or(0);
