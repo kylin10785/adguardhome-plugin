@@ -1,9 +1,9 @@
 {
-  "version": "1.4.5",
-  "changelog": "1.4.5: 改账号诊断日志。",
+  "version": "1.4.6",
+  "changelog": "1.4.6: 修复改用户名被误判非法字符。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.5.tar.gz", "size": 8069333, "sha256": "cc816bf46f011b9d180fbaa37d076387e0d18f29dbfadd5957b04d2754c8db1f"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.5.tar.gz", "size": 8094769, "sha256": "f3afd95c11e33e7539ebcf034f27e8d3e96f023ed4bd79e54296a99146a067ab"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.5.tar.gz", "size": 8069332, "sha256": "60e5777183e9c0ce61d7d935fa5a3b5a9ef132632095fe2bc558facdc76b6727"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.6.tar.gz", "size": 8069311, "sha256": "0ba2b36697477a550b82a208a8d9d1a8766166094b2da661b68d3b9feab45b80"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.6.tar.gz", "size": 8094751, "sha256": "d700a7325773a2e79f5c6356286bc1ae00f6e6b642a8c6acfe212f694dfc2728"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.6.tar.gz", "size": 8069310, "sha256": "5f6af6153a2c66e63149df42f4a3640e1c74e0f7c19dfd476488ae2b7086c604"}
   }
 }

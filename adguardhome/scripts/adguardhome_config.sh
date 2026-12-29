@@ -880,14 +880,11 @@ set_admin_pwd)
 				esac
 			fi
 			if [ -n "${new_name}" ]; then
-				case "${new_name}" in
-				*[!A-Za-z0-9_.-]*) ok=0 ;;
-				esac
+				printf '%s' "${new_name}" | grep -Eq '^[A-Za-z0-9_.-]+$' || ok=0
 			fi
 			if [ -z "${new_hash}" ] && [ -z "${new_name}" ]; then
 				ok=0
 			fi
-			echo_date "诊断：收到哈希 ${#new_hash} 字符、用户名 ${#new_name} 字符。"
 			if [ "${ok}" == "1" ]; then
 				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖
 				close_agh_process
