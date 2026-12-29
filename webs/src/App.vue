@@ -233,6 +233,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.5</b>：改账号失败诊断日志。</p>
           <p><b>v1.4.4</b>：管理员账号区重新设计（带标签的用户名/新密码字段）。</p>
           <p><b>v1.4.3</b>：管理员账号改回行内直接输入修改，去掉弹窗。</p>
           <p><b>v1.4.2</b>：修复 1.4.1 脚本语法错误；密码行去掉当前密码显示图标，弹窗眼睛图标方向修正。</p>
@@ -373,7 +374,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.4' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.5' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

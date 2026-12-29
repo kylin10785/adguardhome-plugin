@@ -1,9 +1,9 @@
 {
-  "version": "1.4.4",
-  "changelog": "1.4.4: 管理员账号区重新设计。",
+  "version": "1.4.5",
+  "changelog": "1.4.5: 改账号诊断日志。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.4.tar.gz", "size": 8069248, "sha256": "57e43c8feae30c8971cc51261f0c28e12c74708f710154d61b799e9216a60954"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.4.tar.gz", "size": 8094682, "sha256": "d48b623d165d3bd533d83505f73563e6a8293bb286d1ac529da1950b8fbfe7bb"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.4.tar.gz", "size": 8069246, "sha256": "67bc515a5d7f32bdc6f4aa7d41b59c803694c0609402c9ba181aa5f56e2873cf"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.5.tar.gz", "size": 8069333, "sha256": "cc816bf46f011b9d180fbaa37d076387e0d18f29dbfadd5957b04d2754c8db1f"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.5.tar.gz", "size": 8094769, "sha256": "f3afd95c11e33e7539ebcf034f27e8d3e96f023ed4bd79e54296a99146a067ab"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.5.tar.gz", "size": 8069332, "sha256": "60e5777183e9c0ce61d7d935fa5a3b5a9ef132632095fe2bc558facdc76b6727"}
   }
 }
