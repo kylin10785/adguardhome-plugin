@@ -112,18 +112,26 @@
         <input class="agh-input" type="text" maxlength="5" v-model="form.web_port" @input="cleanPort('web_port')" />
         <span class="agh-rd">默认 3000，修改后点「保存 &amp; 应用」生效</span>
       </div>
-      <div class="agh-row">
+      <div class="agh-row agh-acct-row">
         <span class="agh-rt">管理员账号</span>
-        <input class="agh-input agh-input-name" type="text" maxlength="32" v-model="newName" placeholder="用户名" autocomplete="username" />
-        <span class="agh-pwdwrap">
-          <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="新密码，留空不改" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
-          <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
-            <svg v-if="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-          </button>
-        </span>
-        <button type="button" class="agh-btn" :disabled="busy" @click="changeAdminPwd">修改账号</button>
-        <span class="agh-rd">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '后台本身没有改密码功能，在这里改' }}</span>
+        <div class="agh-acct">
+          <label class="agh-field">
+            <span class="agh-field-lb">用户名</span>
+            <input class="agh-input agh-acct-input" type="text" maxlength="32" v-model="newName" placeholder="admin" autocomplete="username" />
+          </label>
+          <label class="agh-field">
+            <span class="agh-field-lb">新密码</span>
+            <span class="agh-pwdwrap">
+              <input class="agh-input agh-acct-input" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="至少 8 位，留空不改" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
+              <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
+                <svg v-if="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </span>
+          </label>
+          <button type="button" class="agh-btn agh-pri agh-acct-btn" :disabled="busy" @click="changeAdminPwd">修改账号</button>
+          <span class="agh-rd agh-acct-tip">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '后台本身没有改密码功能，在这里改' }}</span>
+        </div>
       </div>
     </div>
 
@@ -225,6 +233,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.4</b>：管理员账号区重新设计（带标签的用户名/新密码字段）。</p>
           <p><b>v1.4.3</b>：管理员账号改回行内直接输入修改，去掉弹窗。</p>
           <p><b>v1.4.2</b>：修复 1.4.1 脚本语法错误；密码行去掉当前密码显示图标，弹窗眼睛图标方向修正。</p>
           <p><b>v1.4.1</b>：管理员账号行显示当前用户名，弹窗可同时改用户名和密码。</p>
@@ -364,7 +373,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.3' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.4' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -430,7 +439,7 @@ export default {
       const name = (this.newName || '').trim()
       if (name && !/^[A-Za-z0-9_.-]+$/.test(name)) { await this.askAlert('用户名只能含字母数字和 _.- ！'); return }
       if (this.newPassword && this.newPassword.length < 8) { await this.askAlert('新密码至少 8 位！'); return }
-      if (!this.newPassword && (!name || name === this.sys.adminName)) { await this.askAlert('没有要修改的内容！'); return }
+      if (!this.newPassword && (!name || name === (this.sys.adminName || '').trim())) { await this.askAlert('没有要修改的内容：改用户名或填新密码再点修改。'); return }
       this.busy = true
       try {
         const fields = {}
@@ -438,7 +447,7 @@ export default {
           const hash = bcrypt.hashSync(this.newPassword, 10).replace('$2b$', '$2a$')
           fields.adguardhome_new_hash_b64 = btoa(hash)
         }
-        if (name && name !== this.sys.adminName) {
+        if (name && name !== (this.sys.adminName || '').trim()) {
           fields.adguardhome_new_name_b64 = btoa(name)
         }
         await postAction(['set_admin_pwd'], fields)
@@ -976,7 +985,12 @@ export default {
 }
 .agh-initpwd .agh-mono { font-family: var(--agh-mono); font-size: 14px; }
 .agh-pwdwrap { position: relative; display: inline-flex; align-items: center; }
-.agh-input-name { width: 130px; }
+.agh-acct { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; flex: 1; padding: 2px 0; }
+.agh-field { display: flex; flex-direction: column; gap: 4px; }
+.agh-field-lb { font-size: 11px; color: var(--agh-text-3); letter-spacing: .04em; }
+.agh-acct-input { width: 190px; padding: 7px 10px; }
+.agh-acct-btn { padding: 7px 16px; font-size: 13px; }
+.agh-acct-tip { flex: none; padding-bottom: 8px; }
 .agh-input-pwd { width: 200px; padding-right: 30px; }
 .agh-eye {
   position: absolute; right: 4px; display: inline-flex; align-items: center; justify-content: center;

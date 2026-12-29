@@ -1,9 +1,9 @@
 {
-  "version": "1.4.3",
-  "changelog": "1.4.3: 管理员账号行内直接修改，去掉弹窗。",
+  "version": "1.4.4",
+  "changelog": "1.4.4: 管理员账号区重新设计。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.3.tar.gz", "size": 8069063, "sha256": "e0917599b03def4a348d95aa8ae3ea9f079430406709bfa6c3612803a1c7af43"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.3.tar.gz", "size": 8094393, "sha256": "b486c72789034c668c3e28546089c8ad90aae9f2174b0f8da5e7546ac108793e"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.3.tar.gz", "size": 8069062, "sha256": "e55abcd0bf8227c8220c3fde3d02b65299a4459b28a7d6cafd9b72adc352c9d3"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.4.tar.gz", "size": 8069248, "sha256": "57e43c8feae30c8971cc51261f0c28e12c74708f710154d61b799e9216a60954"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.4.tar.gz", "size": 8094682, "sha256": "d48b623d165d3bd533d83505f73563e6a8293bb286d1ac529da1950b8fbfe7bb"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.4.tar.gz", "size": 8069246, "sha256": "67bc515a5d7f32bdc6f4aa7d41b59c803694c0609402c9ba181aa5f56e2873cf"}
   }
 }

@@ -12,7 +12,7 @@
 <link rel="stylesheet" type="text/css" href="form_style.css">
 <link rel="stylesheet" type="text/css" href="css/element.css">
 <link rel="stylesheet" type="text/css" href="/res/softcenter.css">
-<link rel="stylesheet" type="text/css" href="/res/app/agh-v2-143.css">
+<link rel="stylesheet" type="text/css" href="/res/app/agh-v2-144.css">
 <style type="text/css">
 #FormTitle {
 	table-layout: fixed;
@@ -67,7 +67,7 @@
 <script type="text/javascript" src="/popup.js"></script>
 <script type="text/javascript" src="/general.js"></script>
 <script type="text/javascript" src="/res/softcenter.js"></script>
-<script defer type="text/javascript" src="/res/app/agh-v2-143.js"></script>
+<script defer type="text/javascript" src="/res/app/agh-v2-144.js"></script>
 <script type="text/javascript">
 var ODMPID = '<% nvram_get("odmpid"); %>';
 var PRODUCTID = '<% nvram_get("productid"); %>';
