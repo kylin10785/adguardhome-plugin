@@ -151,7 +151,7 @@
         <span class="agh-rt">恢复配置</span>
         <input ref="restoreFile" class="agh-file" type="file" accept=".yaml,.yml" :disabled="!enabled" />
         <button type="button" class="agh-btn" :disabled="!enabled || busy" @click="restoreConfig">恢复并重启</button>
-        <span class="agh-rd">恢复前会自动把当前配置备份到同目录（文件名带 .bak-时间戳），恢复后管理员账号以备份文件为准</span>
+        <span class="agh-rd">恢复后管理员账号以备份文件为准，恢复将直接覆盖当前配置</span>
       </div>
       <div class="agh-row">
         <span class="agh-rt">重置</span>
@@ -197,6 +197,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.2.8</b>：恢复配置不再自动备份当前配置，直接覆盖。</p>
           <p><b>v1.2.7</b>：更新索引优先走 api.github.com 拉取，避开 raw/jsdelivr 的 CDN 旧缓存。</p>
           <p><b>v1.2.6</b>：顶栏尺寸按 fancyss 源码对齐（标题 16px、标签 11px 等宽字体、按钮 23/26px 高）；有新版时版本号变橙色并显示目标版本。</p>
           <p><b>v1.2.5</b>：有新版时版本号红点不用点就亮（缓存上次检查结果，页面打开即显示，之后静默复查）。</p>
@@ -313,7 +314,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.7' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.8' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -571,7 +572,7 @@ export default {
         alert('文件过大，不像 AdGuard Home 配置文件！')
         return
       }
-      if (!confirm('确定要用所选文件恢复配置吗？当前配置会自动备份，恢复后将重启 AdGuard Home。')) return
+      if (!confirm('确定要用所选文件恢复配置吗？将直接覆盖当前配置，恢复后重启 AdGuard Home。')) return
       const reader = new FileReader()
       reader.onload = async () => {
         const b64 = btoa(unescape(encodeURIComponent(reader.result)))

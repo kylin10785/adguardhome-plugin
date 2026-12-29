@@ -1,9 +1,9 @@
 {
-  "version": "1.2.7",
-  "changelog": "1.2.7: 更新索引优先走 api.github.com，避开 CDN 旧缓存。",
+  "version": "1.2.8",
+  "changelog": "1.2.8: 恢复配置不再自动备份，直接覆盖。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.2.7.tar.gz", "size": 8006259, "sha256": "c08236cb34aff1b09bfee4e613ef8ba4db511a9c9140216aeb53d5892f9133e1"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.7.tar.gz", "size": 8024928, "sha256": "3f153585ee14db39700d9cc8e75dd528f2c6c37f2e7d530c1c761e29cba70976"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.7.tar.gz", "size": 8006258, "sha256": "1917fe693a19fee885c8210c8ea44c024fe612746d0806438a6f4e67746cc83b"}
+    "mtk": {"file": "adguardhome_mtk_v1.2.8.tar.gz", "size": 8006186, "sha256": "737e35dcc58b0f46d06bcca8691fe541800b1f177bbf04d34f1915a855829c2e"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.8.tar.gz", "size": 8024855, "sha256": "7736c966f17c785590910ad8738b33ea64a3a289f7423e61457d3fa59ef4a258"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.8.tar.gz", "size": 8006184, "sha256": "7ee62071371d8349ccf4f45c1b5bd2aef89f7fb050909f77ef8637821f0c9839"}
   }
 }

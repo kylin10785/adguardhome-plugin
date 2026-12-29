@@ -399,11 +399,6 @@ restore_apply(){
 				openssl enc -base64 -d -A -in /tmp/agh_restore.b64 -out /tmp/agh_restore.yaml 2>/dev/null
 			fi
 			if [ -s /tmp/agh_restore.yaml ] && grep -q "^dns:" /tmp/agh_restore.yaml && grep -q "^http:" /tmp/agh_restore.yaml; then
-				if [ -f "${CONF_FILE}" ]; then
-					bak="${CONF_FILE}.bak-$(date +%Y%m%d%H%M%S)"
-					cp -f ${CONF_FILE} "${bak}"
-					echo_date "当前配置已备份为：${bak}"
-				fi
 				mkdir -p ${CONF_DIR}
 				mv /tmp/agh_restore.yaml ${CONF_FILE}
 				echo_date "配置已恢复，正在重启 AdGuard Home..."
