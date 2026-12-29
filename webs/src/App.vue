@@ -4,10 +4,10 @@
     <div class="agh-hd">
       <h1>{{ model }} AdGuard Home 插件</h1>
       <span class="agh-pkg">{{ pkgName }}</span>
-      <span class="agh-ver agh-verbtn" title="点击检查更新" @click="openUpdate">v{{ pluginVersion }}<span v-if="hasUpdateBadge" class="agh-upddot"></span></span>
+      <span class="agh-ver agh-verbtn" :class="{ 'is-upgrade': hasUpdateBadge }" :title="hasUpdateBadge ? '点击更新至 v' + updateLatestCached : '点击检查更新'" @click="openUpdate">v{{ pluginVersion }}<span v-if="hasUpdateBadge" class="agh-upgtag">→ {{ updateLatestCached }}</span></span>
       <span class="agh-sp"></span>
-      <button type="button" class="agh-gbtn" @click="showChangelog = true">更新日志</button>
-      <button type="button" class="agh-btn" @click="backToSoftCenter">← 返回软件中心</button>
+      <button type="button" class="agh-gbtn agh-hbtn-xs" @click="showChangelog = true">更新日志</button>
+      <button type="button" class="agh-btn agh-hbtn-sm" @click="backToSoftCenter">← 返回软件中心</button>
     </div>
 
 
@@ -197,6 +197,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.2.6</b>：顶栏尺寸按 fancyss 源码对齐（标题 16px、标签 11px 等宽字体、按钮 23/26px 高）；有新版时版本号变橙色并显示目标版本。</p>
           <p><b>v1.2.5</b>：有新版时版本号红点不用点就亮（缓存上次检查结果，页面打开即显示，之后静默复查）。</p>
           <p><b>v1.2.4</b>：在线更新实测版，功能同 v1.2.3。</p>
           <p><b>v1.2.3</b>：顶栏缩小（同 fancyss 密度）；在线更新下载优先走本机 SOCKS5 代理（127.0.0.1:23456，fancyss/MC 在跑时自动用，远程解析域名），直连镜像兜底。</p>
@@ -311,12 +312,15 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.5' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.6' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
       if (!this.updateInfo.ok) return '获取失败'
       return 'v' + this.updateInfo.latest + (this.updateInfo.has_update ? '（有新版本）' : '（已是最新）')
+    },
+    updateLatestCached() {
+      return (this.updateInfo && this.updateInfo.latest) || this.dbus.adguardhome_update_latest || ''
     },
     hasUpdateBadge() {
       if (this.updateInfo && this.updateInfo.has_update) return true
@@ -671,16 +675,16 @@ export default {
 
 <style>
 .agh-sp { flex: 1; }
-.agh-hd { display: flex; align-items: center; gap: 6px; padding: 10px 14px 2px; flex-wrap: nowrap; }
-.agh-hd h1 { font-size: 15px; white-space: nowrap; font-weight: 700; color: #fff; letter-spacing: 0.5px; margin: 0; }
+.agh-hd { display: flex; align-items: center; gap: 8px; padding: 12px 16px 6px; flex-wrap: wrap; border-bottom: 1px solid var(--agh-border); margin: 0 2px; }
+.agh-hd h1 { font-size: 16px; white-space: nowrap; font-weight: 700; color: #fff; letter-spacing: 0.2px; margin: 0; }
 .agh-pkg {
   border: 1px solid var(--agh-brand-border); border-radius: var(--agh-radius-sm);
-  padding: 1px 8px; color: var(--agh-text-2); font-size: 11px; background: var(--agh-brand-soft);
+  padding: 2px 7px; color: var(--agh-text-2); font-size: 11px; font-family: var(--agh-mono); background: var(--agh-brand-soft);
 }
 .agh-verbtn { cursor: pointer; position: relative; }
 .agh-ver {
   border: 1px solid var(--agh-brand); color: var(--agh-brand-text);
-  border-radius: var(--agh-radius-pill); padding: 1px 9px; font-size: 11px;
+  border-radius: var(--agh-radius-pill); padding: 2px 8px; font-size: 11px; font-family: var(--agh-mono); display: inline-flex; align-items: center; gap: 4px;
   font-weight: 600; background: var(--agh-brand-soft);
 }
 .agh-gbtn {
@@ -863,10 +867,13 @@ export default {
 .agh-modal-bd p { margin: 0 0 8px; }
 .agh-modal-bd b { color: var(--agh-brand-text); }
 .agh-updbtn { position: relative; }
-.agh-upddot {
-  position: absolute; top: 1px; right: -3px; width: 7px; height: 7px;
-  border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.9);
+.agh-ver.is-upgrade {
+  border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14);
+  color: var(--agh-warn-text); font-weight: 600;
 }
+.agh-upgtag { color: var(--agh-warn-text); }
+.agh-hbtn-xs { height: 23px; padding: 0 7px; font-size: 11px; }
+.agh-hbtn-sm { height: 26px; padding: 0 9px; font-size: 11.5px; }
 .agh-updlog { margin-top: 8px; }
 .agh-upderr { color: var(--agh-block-text); margin-top: 8px; }
 .agh-upddone { color: var(--agh-ok-text); margin-top: 8px; }

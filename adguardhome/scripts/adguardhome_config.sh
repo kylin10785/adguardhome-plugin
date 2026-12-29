@@ -589,6 +589,10 @@ fetch_url(){
 	echo_date "下载工具：${dl}"
 	# 优先走本机 SOCKS5 代理（fancyss/MC 的 23456，socks5h 远程解析域名，
 	# 路由器自身 DNS 解析不了镜像域名时这是唯一通路，同 fancyss 更新做法），直连镜像兜底
+	# 索引文件加时间戳防 CDN 缓存（raw 带 query 可绕过边缘缓存，实测不带会拿到旧版索引）
+	case "${path}" in
+	*release-index.json) raw="${raw}?t=$(date +%s)" ;;
+	esac
 	local plan="fastly:direct gcore:direct ghfast:direct ghproxy:direct github:direct"
 	[ "${dl}" != "wget" ] && plan="github:proxy ${plan}"
 	local entry via

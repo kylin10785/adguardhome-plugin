@@ -1,9 +1,9 @@
 {
-  "version": "1.2.5",
-  "changelog": "1.2.5: 有新版时版本号红点不用点就亮（缓存上次检查结果，打开页面即显示）。",
+  "version": "1.2.6",
+  "changelog": "1.2.6: 顶栏尺寸按 fancyss 源码对齐，有新版版本号变橙色；拉索引防 CDN 缓存。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.2.5.tar.gz", "size": 8005618, "sha256": "b897b6d5c5779f4f88b45ea4d29516efcac66e46562fd2538f8454441ca34261"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.5.tar.gz", "size": 8024328, "sha256": "3c5476c0a9afa2c8db3b8df4cd5e05cd740a4e3e086cbed77769e076aa329f7e"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.5.tar.gz", "size": 8005617, "sha256": "be395d5871c7e00a42bd54c584eda86dc0346714a77bdf1d257dfc8c66cea5bf"}
+    "mtk": {"file": "adguardhome_mtk_v1.2.6.tar.gz", "size": 8006025, "sha256": "5053d8f87e55078f972a5a3f4978f5946ffcb963ab094a394303663f7818efa1"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.6.tar.gz", "size": 8024692, "sha256": "64fb2b73f5942c8ad0c1466f4398d860e05f4b3bb09a3668fa5db621373cdf8c"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.6.tar.gz", "size": 8006024, "sha256": "1ea9578cad8aec0e5d8c867dca4ac3e691d9735b44b6507aa461a071e1ed9fe2"}
   }
 }
