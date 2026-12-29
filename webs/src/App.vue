@@ -245,6 +245,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.9</b>：修复 1.3.8 页面加载失败（bcrypt 库引入方式）。</p>
           <p><b>v1.3.8</b>：改管理员密码改在浏览器端算 bcrypt 哈希（探针在部分机型上运行失败），后端只写配置。</p>
           <p><b>v1.3.7</b>：探针改未压缩版（修复部分机型 UPX 探针运行失败导致改密码不生效）。</p>
           <p><b>v1.3.6</b>：管理员密码行默认显示当前密码，点「修改密码」弹窗输入新密码。</p>
@@ -300,7 +301,7 @@
 
 <script>
 import { getDbus, postAction, getTempText } from './api.js'
-import bcrypt from './vendor/bcrypt.js'
+import bcrypt from 'bcryptjs'
 
 const SKINS = ['ASUSWRT', 'ROG', 'TUF', 'TS', 'TX']
 
@@ -378,7 +379,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.3.8' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.9' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

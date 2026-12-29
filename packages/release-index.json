@@ -1,9 +1,9 @@
 {
-  "version": "1.3.8",
-  "changelog": "1.3.8: 改管理员密码改浏览器端算哈希；当前密码加显示隐藏图标。",
+  "version": "1.3.9",
+  "changelog": "1.3.9: 修复页面加载失败；改密码浏览器端算哈希。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.3.8.tar.gz", "size": 8069257, "sha256": "55e72f86fe041ee94b2ff8baad8b93f0d75a2f0263fb0608c2bf5bc58fb891d8"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.8.tar.gz", "size": 8094796, "sha256": "f132ba1d582ad4888049eaace6b86f925f56940f348596ea2b41103eff6a3e09"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.8.tar.gz", "size": 8069257, "sha256": "144dcd0478e152ef25bedd92d55b3a8770dc70e8e71d5047544fe6edb65139bf"}
+    "mtk": {"file": "adguardhome_mtk_v1.3.9.tar.gz", "size": 8068715, "sha256": "93353ea280889891325a637fbd24af1ae0910a8346cdd477d525669d0d682649"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.9.tar.gz", "size": 8094102, "sha256": "ea41f59793b4610656b80a584f25379907f4854f167212fb8a42832de31a0003"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.9.tar.gz", "size": 8068715, "sha256": "9a7e4fcc43fbeaee28e2b4044e624d04e81cd4a081df1c2df85b063c1f6823ab"}
   }
 }
