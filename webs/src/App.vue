@@ -233,6 +233,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.8</b>：修复改账号时残留旧字段导致误判失败。</p>
           <p><b>v1.4.7</b>：用户名校验改 tr 实现（兼容 busybox）。</p>
           <p><b>v1.4.6</b>：修复改用户名被误判非法字符（busybox case 字符类问题）。</p>
           <p><b>v1.4.5</b>：改账号失败诊断日志。</p>
@@ -376,7 +377,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.7' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.8' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -445,7 +446,7 @@ export default {
       if (!this.newPassword && (!name || name === (this.sys.adminName || '').trim())) { await this.askAlert('没有要修改的内容：改用户名或填新密码再点修改。'); return }
       this.busy = true
       try {
-        const fields = {}
+        const fields = { adguardhome_new_hash_b64: '', adguardhome_new_name_b64: '' }
         if (this.newPassword) {
           const hash = bcrypt.hashSync(this.newPassword, 10).replace('$2b$', '$2a$')
           fields.adguardhome_new_hash_b64 = btoa(hash)

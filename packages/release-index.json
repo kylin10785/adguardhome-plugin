@@ -1,9 +1,9 @@
 {
-  "version": "1.4.7",
-  "changelog": "1.4.7: 用户名校验兼容 busybox。",
+  "version": "1.4.8",
+  "changelog": "1.4.8: 修复改账号残留字段误判。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.7.tar.gz", "size": 8069329, "sha256": "78f5f4c913acecf3fa9af11b28958f09ee1c0948223531b0be8f0599b345d2ef"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.7.tar.gz", "size": 8094773, "sha256": "a770da29f78dbf02e45d8432a9f4ab7df7f56c02d3591e3fcf7c133a0cd58f0e"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.7.tar.gz", "size": 8069328, "sha256": "aabd42568bbaadd3b0d1f106ef0784183ac4fee6f0f02d1e0fc331cfb48799f0"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.8.tar.gz", "size": 8069365, "sha256": "bbe79397c7b25d99f6f08455bf8110bb747df0e8eb8fdab15dea6f54f5da28fe"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.8.tar.gz", "size": 8094809, "sha256": "e10f9fce7e3891c2f7489f6a49dd03749dbb79b933bb8a448f4a8294dc38570c"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.8.tar.gz", "size": 8069364, "sha256": "d1d698631315ac51749409c2634384c7edaf79517a38870b498e148fdba5f907"}
   }
 }
