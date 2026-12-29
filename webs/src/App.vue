@@ -197,6 +197,8 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.2.4</b>：在线更新实测版，功能同 v1.2.3。</p>
+          <p><b>v1.2.3</b>：顶栏缩小（同 fancyss 密度）；在线更新下载优先走本机 SOCKS5 代理（127.0.0.1:23456，fancyss/MC 在跑时自动用，远程解析域名），直连镜像兜底。</p>
           <p><b>v1.2.2</b>：在线更新验证版，功能同 v1.2.1。</p>
           <p><b>v1.2.1</b>：去掉检查更新按钮，点顶栏版本号检查/更新（同 fancyss）；检查失败时弹窗显示下载日志方便定位。</p>
           <p><b>v1.2.0</b>：新增在线更新：点顶栏版本号从 GitHub 仓库下载新版（多镜像回退、大小与 SHA-256 校验）一键升级；有新版时版本号上显示红点。项目仓库 github.com/kylin10785/adguardhome-plugin。</p>
@@ -308,7 +310,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.2' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.4' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -655,27 +657,27 @@ export default {
 
 <style>
 .agh-sp { flex: 1; }
-.agh-hd { display: flex; align-items: center; gap: 7px; padding: 14px 16px 4px; flex-wrap: nowrap; }
-.agh-hd h1 { font-size: 17px; white-space: nowrap; font-weight: 700; color: #fff; letter-spacing: 0.5px; margin: 0; }
+.agh-hd { display: flex; align-items: center; gap: 6px; padding: 10px 14px 2px; flex-wrap: nowrap; }
+.agh-hd h1 { font-size: 15px; white-space: nowrap; font-weight: 700; color: #fff; letter-spacing: 0.5px; margin: 0; }
 .agh-pkg {
   border: 1px solid var(--agh-brand-border); border-radius: var(--agh-radius-sm);
-  padding: 2px 9px; color: var(--agh-text-2); font-size: 12px; background: var(--agh-brand-soft);
+  padding: 1px 8px; color: var(--agh-text-2); font-size: 11px; background: var(--agh-brand-soft);
 }
 .agh-verbtn { cursor: pointer; position: relative; }
 .agh-ver {
   border: 1px solid var(--agh-brand); color: var(--agh-brand-text);
-  border-radius: var(--agh-radius-pill); padding: 1px 10px; font-size: 12px;
+  border-radius: var(--agh-radius-pill); padding: 1px 9px; font-size: 11px;
   font-weight: 600; background: var(--agh-brand-soft);
 }
 .agh-gbtn {
   background: transparent; border: none; color: var(--agh-text-2);
-  font-size: 12.5px; cursor: pointer; padding: 4px 4px; font-family: inherit; white-space: nowrap; flex: none;
+  font-size: 12px; cursor: pointer; padding: 3px 4px; font-family: inherit; white-space: nowrap; flex: none;
 }
 .agh-gbtn:hover { color: var(--agh-brand-text); }
 .agh-btn {
   background: var(--agh-btn-bg); border: 1px solid var(--agh-brand-border);
   color: var(--agh-text); border-radius: var(--agh-radius-sm);
-  padding: 5px 12px; font-size: 12.5px; cursor: pointer; font-family: inherit;
+  padding: 3px 10px; font-size: 12px; cursor: pointer; font-family: inherit;
   white-space: nowrap;
 }
 .agh-btn:hover:not(:disabled) { background: var(--agh-brand-soft); }

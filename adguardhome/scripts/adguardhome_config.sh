@@ -587,7 +587,14 @@ fetch_url(){
 		return 1
 	fi
 	echo_date "下载工具：${dl}"
-	for name in github fastly gcore ghfast ghproxy; do
+	# 优先走本机 SOCKS5 代理（fancyss/MC 的 23456，socks5h 远程解析域名，
+	# 路由器自身 DNS 解析不了镜像域名时这是唯一通路，同 fancyss 更新做法），直连镜像兜底
+	local plan="fastly:direct gcore:direct ghfast:direct ghproxy:direct github:direct"
+	[ "${dl}" != "wget" ] && plan="github:proxy ${plan}"
+	local entry via
+	for entry in ${plan}; do
+		name=${entry%%:*}
+		via=${entry#*:}
 		case "${name}" in
 		github) url="${raw}" ;;
 		fastly) url="https://fastly.jsdelivr.net/gh/${owner}/${repo}@${branch}/${path}" ;;
@@ -599,14 +606,16 @@ fetch_url(){
 		local rc=0
 		if [ "${dl}" = "wget" ]; then
 			wget --no-check-certificate -T "${maxt}" -O "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
+		elif [ "${via}" = "proxy" ]; then
+			${dl} -fsSLk --connect-timeout 8 --max-time "${maxt}" -x socks5h://127.0.0.1:23456 -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		else
 			${dl} -fsSLk --connect-timeout 8 --max-time "${maxt}" -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		fi
 		if [ -s "${out}" ]; then
-			echo_date "下载源 ${name} 成功。"
+			echo_date "下载源 ${name}（${via}）成功。"
 			return 0
 		fi
-		echo_date "下载源 ${name} 失败（rc=${rc}：$(tail -n 1 /tmp/agh_dl_err.txt 2>/dev/null)），尝试下一个..."
+		echo_date "下载源 ${name}（${via}）失败（rc=${rc}：$(tail -n 1 /tmp/agh_dl_err.txt 2>/dev/null)），尝试下一个..."
 	done
 	return 1
 }
