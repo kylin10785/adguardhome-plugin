@@ -213,7 +213,7 @@
     </div>
 
     <!-- 底部保存 -->
-    <div class="agh-foot">
+    <div v-if="tab === 'basic'" class="agh-foot">
       <button type="button" class="agh-btn agh-pri" :disabled="busy" @click="saveApply">保存 &amp; 应用{{ dirty ? '（有未保存修改）' : '' }}</button>
     </div>
 
@@ -233,6 +233,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.12</b>：保存&应用按钮只在基本设置页显示。</p>
           <p><b>v1.4.11</b>：弹窗点外部不再关闭，只能点按钮关。</p>
           <p><b>v1.4.10</b>：修复改账号 local 变量在 case 里不生效导致必失败。</p>
           <p><b>v1.4.9</b>：改账号诊断日志 v2。</p>
@@ -380,7 +381,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.11' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.12' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

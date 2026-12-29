@@ -1,9 +1,9 @@
 {
-  "version": "1.4.11",
-  "changelog": "1.4.11: 弹窗点外部不再关闭。",
+  "version": "1.4.12",
+  "changelog": "1.4.12: 保存按钮只在基本设置显示；弹窗点外部不关闭。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.11.tar.gz", "size": 8069149, "sha256": "6fb5f4d17d8779233813aa7c4765d901e4df4ee8cca66c28d535cebf4fe061d0"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.11.tar.gz", "size": 8094535, "sha256": "094fc765d4b2c7ce26abbbffb68f0d52032714e413abde4eda44b95433640565"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.11.tar.gz", "size": 8069148, "sha256": "0ec22cff3fad85a52c309067929aa847dcd53884a67d5397e3238db9949a869b"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.12.tar.gz", "size": 8069183, "sha256": "91ab6a0e1472734d8899cdc20c108d7e7c454007e8ba7049c9f9912b67bc5c6e"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.12.tar.gz", "size": 8094585, "sha256": "82dee2922e5603de4fd8ba95d21d610544303bd2210b1a8811fa932b4fcc4998"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.12.tar.gz", "size": 8069182, "sha256": "f28e3077d2bda27f3e143db8b4ccf527fdccc22da8b9cb26af9910a37c4aa82e"}
   }
 }
