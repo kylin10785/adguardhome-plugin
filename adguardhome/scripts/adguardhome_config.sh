@@ -912,14 +912,4 @@ set_admin_pwd)
 	dbus remove adguardhome_new_name_b64 >/dev/null 2>&1
 	unset_lock
 	;;
-			*)
-				echo_date "密码修改失败：哈希格式不对，未做改动。"
-				;;
-			esac
-		fi
-		echo DD01N05S
-	} | tee -a ${LOG_FILE}
-	dbus remove adguardhome_new_hash_b64 >/dev/null 2>&1
-	unset_lock
-	;;
 esac
