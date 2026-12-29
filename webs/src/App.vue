@@ -48,7 +48,7 @@
           <span class="agh-mv">{{ memText }}</span><span class="agh-mu">MB</span>
         </div>
         <div class="agh-metric">
-          <span class="agh-mk"><span class="agh-dot"></span>AGH 占用</span>
+          <span class="agh-mk"><span class="agh-dot"></span>闪存占用</span>
           <span class="agh-mv">{{ flashText }}</span><span class="agh-mu">MB</span>
         </div>
       </div>
@@ -195,6 +195,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.15</b>：状态卡指标改名内存占用/闪存占用。</p>
           <p><b>v1.4.14</b>：去掉重置行与跳后台过滤器/DNS 设置按钮。</p>
           <p><b>v1.4.13</b>：删掉过滤规则页签，跳后台按钮挪到基本设置。</p>
           <p><b>v1.4.12</b>：保存&应用按钮只在基本设置页显示。</p>
@@ -232,7 +233,7 @@
           <p><b>v1.2.0</b>：新增在线更新：点顶栏版本号从 GitHub 仓库下载新版（多镜像回退、大小与 SHA-256 校验）一键升级；有新版时版本号上显示红点。项目仓库 github.com/kylin10785/adguardhome-plugin。</p>
           <p><b>v1.1.11</b>：jffs2 机型（博通）统计/会话定期备份回 jffs，重启不再清零；核心日志可在「查看日志」底部查看。</p>
           <p><b>v1.1.6</b>：界面细节打磨：去掉帮助按钮与重复的空间占用行，保存按钮显示未保存修改，端口填写校验。</p>
-          <p><b>v1.1.0</b>：插件页界面改版（仿 fancyss 3.7.0 设计，Vue 重写）：状态大卡 + 解析延迟/内存/AGH 占用/规则更新指标、四皮肤自动切换、页签化设置。功能与后端不变，覆盖升级保留现有配置与设置。</p>
+          <p><b>v1.1.0</b>：插件页界面改版（仿 fancyss 3.7.0 设计，Vue 重写）：状态大卡 + 解析延迟/内存/闪存占用/规则更新指标、四皮肤自动切换、页签化设置。功能与后端不变，覆盖升级保留现有配置与设置。</p>
           <p><b>v1.0.9</b>：新增「接管全家 DNS」开关（仅全新安装默认开）：向导完成后全家设备免设置走过滤；用 fancyss/MC 串联的用户请关闭。覆盖升级默认关闭、不动现有串联；关闭/卸载自动恢复原 DNS。</p>
           <p><b>v1.0.8</b>：核心 AdGuard Home 更新至 v1.0.3（含两个安全修复）；另出博通 hnd 32 位/64 位包，安装时自动校验架构。</p>
           <p><b>v1.0.7</b>：一键自检探针由 Go 改为 Rust 重写，体积由 522KB 降至 160KB。</p>
@@ -344,7 +345,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.14' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.15' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
