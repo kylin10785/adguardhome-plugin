@@ -44,11 +44,11 @@
           <span class="agh-mv">{{ latencyText }}</span><span class="agh-mu">ms</span>
         </div>
         <div class="agh-metric">
-          <span class="agh-mk"><span class="agh-dot" :class="{ dim: !running }"></span>内存占用</span>
+          <span class="agh-mk"><span class="agh-dot" :class="{ dim: !running }"></span>内存</span>
           <span class="agh-mv">{{ memText }}</span><span class="agh-mu">MB</span>
         </div>
         <div class="agh-metric">
-          <span class="agh-mk"><span class="agh-dot"></span>闪存占用</span>
+          <span class="agh-mk"><span class="agh-dot"></span>闪存</span>
           <span class="agh-mv">{{ flashText }}</span><span class="agh-mu">MB</span>
         </div>
       </div>
@@ -195,6 +195,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.16</b>：状态卡指标改名内存/闪存。</p>
           <p><b>v1.4.15</b>：状态卡指标改名内存占用/闪存占用。</p>
           <p><b>v1.4.14</b>：去掉重置行与跳后台过滤器/DNS 设置按钮。</p>
           <p><b>v1.4.13</b>：删掉过滤规则页签，跳后台按钮挪到基本设置。</p>
@@ -345,7 +346,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.15' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.16' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

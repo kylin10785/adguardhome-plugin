@@ -1,9 +1,9 @@
 {
-  "version": "1.4.15",
-  "changelog": "1.4.15: 状态卡指标改名内存占用/闪存占用。",
+  "version": "1.4.16",
+  "changelog": "1.4.16: 状态卡指标改名内存/闪存。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.15.tar.gz", "size": 8068573, "sha256": "7d0a242e8f4f8d627ba7a2b17c6fd4e24a326a01d128b0a6136b663cc0adfd43"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.15.tar.gz", "size": 8093860, "sha256": "305aabf966e56a7f0775e1085aa9117802975d210a29a63001c3a3e4b5a18805"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.15.tar.gz", "size": 8068572, "sha256": "12e006cf48596ba4d42b61e69cc0f8833f1e97f49cee6617e91ad4c3f66f506b"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.16.tar.gz", "size": 8068586, "sha256": "e8f3a88bc099b93381075ddfc51a890a2a9c99694ab8db1aa097a57b6e2a42e8"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.16.tar.gz", "size": 8093870, "sha256": "db3a39e042ef245cdf77c5ec46dec20acbb186049159c3d8409b2939615c9a96"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.16.tar.gz", "size": 8068585, "sha256": "0e988e6e12d7d8b092025f958b039c0d96096d495b63d9daee2c46c2c54eec2f"}
   }
 }
