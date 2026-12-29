@@ -114,9 +114,16 @@
       </div>
       <div class="agh-row">
         <span class="agh-rt">管理员账号</span>
-        <span class="agh-mono agh-curpwd">{{ sys.adminName }} / ••••••••</span>
-        <button type="button" class="agh-btn" :disabled="busy" @click="openPwdModal">修改账号</button>
-        <span class="agh-rd">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '账号 admin，后台本身没有改密码功能，在这里改' }}</span>
+        <input class="agh-input agh-input-name" type="text" maxlength="32" v-model="newName" placeholder="用户名" autocomplete="username" />
+        <span class="agh-pwdwrap">
+          <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="新密码，留空不改" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
+          <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
+            <svg v-if="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </span>
+        <button type="button" class="agh-btn" :disabled="busy" @click="changeAdminPwd">修改账号</button>
+        <span class="agh-rd">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '后台本身没有改密码功能，在这里改' }}</span>
       </div>
     </div>
 
@@ -213,38 +220,12 @@
       </div>
     </div>
 
-    <!-- 修改管理员密码弹窗 -->
-    <div v-if="showPwdModal" class="agh-mask agh-mask-top" @click.self="showPwdModal = false">
-      <div class="agh-modal agh-modal-sm">
-        <div class="agh-modal-hd"><b>修改管理员账号</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showPwdModal = false">✕</button></div>
-        <div class="agh-modal-bd">
-          <div class="agh-pwdform">
-            <span>用户名</span>
-            <input class="agh-input agh-input-pwd" type="text" maxlength="32" v-model="newName" placeholder="字母数字和 _.-" autocomplete="username" />
-          </div>
-          <div class="agh-pwdform" style="margin-top:10px">
-            <span>新密码</span>
-            <span class="agh-pwdwrap">
-              <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="至少 8 位，留空不改密码" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
-              <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
-                <svg v-if="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-              </button>
-            </span>
-          </div>
-        </div>
-        <div class="agh-confirm-ft">
-          <button type="button" class="agh-btn" @click="showPwdModal = false">取消</button>
-          <button type="button" class="agh-btn agh-pri" :disabled="busy || (!newPassword && !newName)" @click="changeAdminPwd">确定修改</button>
-        </div>
-      </div>
-    </div>
-
     <!-- 更新日志弹窗 -->
     <div v-if="showChangelog" class="agh-mask" @click.self="showChangelog = false">
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.3</b>：管理员账号改回行内直接输入修改，去掉弹窗。</p>
           <p><b>v1.4.2</b>：修复 1.4.1 脚本语法错误；密码行去掉当前密码显示图标，弹窗眼睛图标方向修正。</p>
           <p><b>v1.4.1</b>：管理员账号行显示当前用户名，弹窗可同时改用户名和密码。</p>
           <p><b>v1.4.0</b>：修复改密码哈希格式（$2b$ 转 $2a$）。</p>
@@ -383,7 +364,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.2' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.3' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -445,17 +426,11 @@ export default {
     clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3); clearInterval(this._t4)
   },
   methods: {
-    openPwdModal() {
-      this.newName = this.sys.adminName || 'admin'
-      this.newPassword = ''
-      this.showPwdModal = true
-    },
     async changeAdminPwd() {
       const name = (this.newName || '').trim()
       if (name && !/^[A-Za-z0-9_.-]+$/.test(name)) { await this.askAlert('用户名只能含字母数字和 _.- ！'); return }
       if (this.newPassword && this.newPassword.length < 8) { await this.askAlert('新密码至少 8 位！'); return }
       if (!this.newPassword && (!name || name === this.sys.adminName)) { await this.askAlert('没有要修改的内容！'); return }
-      this.showPwdModal = false
       this.busy = true
       try {
         const fields = {}
@@ -546,7 +521,7 @@ export default {
           this.sys.latency = p[5]; this.sys.flash = p[6]
           this.sys.filterEpoch = parseInt(p[7], 10) || 0
         }
-        if (p.length >= 9 && p[8]) this.sys.adminName = p[8]
+        if (p.length >= 9 && p[8]) { this.sys.adminName = p[8]; if (!this.newName) this.newName = p[8] }
       } catch (e) { /* 下个周期重试 */ }
     },
     fieldsFor(enableFlag) {
@@ -1001,6 +976,7 @@ export default {
 }
 .agh-initpwd .agh-mono { font-family: var(--agh-mono); font-size: 14px; }
 .agh-pwdwrap { position: relative; display: inline-flex; align-items: center; }
+.agh-input-name { width: 130px; }
 .agh-input-pwd { width: 200px; padding-right: 30px; }
 .agh-eye {
   position: absolute; right: 4px; display: inline-flex; align-items: center; justify-content: center;
