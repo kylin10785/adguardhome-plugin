@@ -218,7 +218,7 @@
     </div>
 
     <!-- 页面内确认弹窗（替代浏览器原生 confirm/alert） -->
-    <div v-if="confirmBox.show" class="agh-mask agh-mask-top" @click.self="resolveConfirm(false)">
+    <div v-if="confirmBox.show" class="agh-mask agh-mask-top">
       <div class="agh-modal agh-modal-sm">
         <div class="agh-modal-bd agh-confirm-bd">{{ confirmBox.text }}</div>
         <div class="agh-confirm-ft">
@@ -229,10 +229,11 @@
     </div>
 
     <!-- 更新日志弹窗 -->
-    <div v-if="showChangelog" class="agh-mask" @click.self="showChangelog = false">
+    <div v-if="showChangelog" class="agh-mask">
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.11</b>：弹窗点外部不再关闭，只能点按钮关。</p>
           <p><b>v1.4.10</b>：修复改账号 local 变量在 case 里不生效导致必失败。</p>
           <p><b>v1.4.9</b>：改账号诊断日志 v2。</p>
           <p><b>v1.4.8</b>：修复改账号时残留旧字段导致误判失败。</p>
@@ -276,7 +277,7 @@
     </div>
 
     <!-- 检查更新弹窗 -->
-    <div v-if="showUpdate" class="agh-mask" @click.self="showUpdate = false">
+    <div v-if="showUpdate" class="agh-mask">
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>检查更新</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showUpdate = false">✕</button></div>
         <div class="agh-modal-bd">
@@ -379,7 +380,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.10' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.11' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

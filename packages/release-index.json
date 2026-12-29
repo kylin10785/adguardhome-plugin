@@ -1,9 +1,9 @@
 {
-  "version": "1.4.10",
-  "changelog": "1.4.10: 修复改管理员账号必失败。",
+  "version": "1.4.11",
+  "changelog": "1.4.11: 弹窗点外部不再关闭。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.10.tar.gz", "size": 8069404, "sha256": "87317cb1a7b1aa7d5aa1fa318a48a88f3d57f5ce140b7c7ee0eeebca4b163b7b"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.10.tar.gz", "size": 8094854, "sha256": "7edcb39606616b86b2fb1fec96da884ed6f5bd335150a6a7b0db84272c31ff1f"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.10.tar.gz", "size": 8069403, "sha256": "65819f14df7d908b962474c59eae508cc3e66f5e39e95bc163441bfd855ccd2f"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.11.tar.gz", "size": 8069149, "sha256": "6fb5f4d17d8779233813aa7c4765d901e4df4ee8cca66c28d535cebf4fe061d0"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.11.tar.gz", "size": 8094535, "sha256": "094fc765d4b2c7ce26abbbffb68f0d52032714e413abde4eda44b95433640565"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.11.tar.gz", "size": 8069148, "sha256": "0ec22cff3fad85a52c309067929aa847dcd53884a67d5397e3238db9949a869b"}
   }
 }
