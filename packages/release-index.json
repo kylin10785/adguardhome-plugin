@@ -1,9 +1,9 @@
 {
-  "version": "1.3.3",
-  "changelog": "1.3.3: 修复改管理员密码传输被特殊字符破坏。",
+  "version": "1.3.4",
+  "changelog": "1.3.4: 改密码失败诊断日志与备用哈希路径。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.3.3.tar.gz", "size": 8022416, "sha256": "9f8a59c6f065a86aa19e6fe4b98ab4cd64e9ec449f235321ad0ba67de981dfe5"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.3.tar.gz", "size": 8039681, "sha256": "bcc353525b50bc6493e9cde663106b3fd906e49d180f58c7aad8244e18eb7f50"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.3.tar.gz", "size": 8022414, "sha256": "9813e05fe90899953396b1f49903f6eea407dc325e23bf9b3a4a02feca885cd0"}
+    "mtk": {"file": "adguardhome_mtk_v1.3.4.tar.gz", "size": 8022638, "sha256": "bb88a2291f3d0c531226701a67b1380a59c5d861f023363a7634856972b4d26a"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.4.tar.gz", "size": 8039982, "sha256": "b9f607f066c5d9554b181e8468b796ecec451fae6dd2f02cde83a9954d41d6e9"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.4.tar.gz", "size": 8022637, "sha256": "f59a21dc73212c6a083eb522cd39a33206be91df0526fa5aeb093537dd332010"}
   }
 }

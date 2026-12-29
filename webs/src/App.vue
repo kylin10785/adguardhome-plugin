@@ -224,6 +224,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.4</b>：改密码失败时日志显示探针诊断信息，并增加备用哈希路径。</p>
           <p><b>v1.3.3</b>：修复改密码时密码传输被特殊字符破坏的问题（改走 base64 传输）。</p>
           <p><b>v1.3.2</b>：修复改管理员密码可能不生效（先停核心再改配置并校验写入）；密码输入框加显示/隐藏图标。</p>
           <p><b>v1.3.1</b>：基本设置新增「管理员密码」修改（后台本身没有此功能），改后自动重启生效。</p>
@@ -349,7 +350,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.3.3' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.4' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
