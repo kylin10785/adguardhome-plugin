@@ -114,15 +114,9 @@
       </div>
       <div class="agh-row">
         <span class="agh-rt">管理员密码</span>
-        <span class="agh-pwdwrap">
-          <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="输入新密码（至少 8 位）" autocomplete="new-password" />
-          <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
-            <svg v-if="!showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-          </button>
-        </span>
-        <button type="button" class="agh-btn" :disabled="busy || !newPassword" @click="changeAdminPwd">修改密码</button>
-        <span class="agh-rd">后台本身没有改密码功能，在这里改（账号 admin，改后自动重启生效）</span>
+        <span class="agh-mono agh-curpwd">{{ dbus.adguardhome_init_password || '••••••••' }}</span>
+        <button type="button" class="agh-btn" :disabled="busy" @click="showPwdModal = true">修改密码</button>
+        <span class="agh-rd">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '账号 admin，后台本身没有改密码功能，在这里改' }}</span>
       </div>
     </div>
 
@@ -219,11 +213,35 @@
       </div>
     </div>
 
+    <!-- 修改管理员密码弹窗 -->
+    <div v-if="showPwdModal" class="agh-mask agh-mask-top" @click.self="showPwdModal = false">
+      <div class="agh-modal agh-modal-sm">
+        <div class="agh-modal-hd"><b>修改管理员密码</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showPwdModal = false">✕</button></div>
+        <div class="agh-modal-bd">
+          <div class="agh-pwdform">
+            <span>新密码</span>
+            <span class="agh-pwdwrap">
+              <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="至少 8 位" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
+              <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
+                <svg v-if="!showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+        <div class="agh-confirm-ft">
+          <button type="button" class="agh-btn" @click="showPwdModal = false">取消</button>
+          <button type="button" class="agh-btn agh-pri" :disabled="busy || !newPassword" @click="changeAdminPwd">确定修改</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 更新日志弹窗 -->
     <div v-if="showChangelog" class="agh-mask" @click.self="showChangelog = false">
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.6</b>：管理员密码行默认显示当前密码，点「修改密码」弹窗输入新密码。</p>
           <p><b>v1.3.5</b>：隐藏 Edge 密码框自带的显示图标，只留插件自己的。</p>
           <p><b>v1.3.4</b>：改密码失败时日志显示探针诊断信息，并增加备用哈希路径。</p>
           <p><b>v1.3.3</b>：修复改密码时密码传输被特殊字符破坏的问题（改走 base64 传输）。</p>
@@ -320,6 +338,7 @@ export default {
       confirmBox: { show: false, text: '', okOnly: false, resolve: null },
       newPassword: '',
       showPassword: false,
+      showPwdModal: false,
       savedSnapshot: ''
     }
   },
@@ -351,7 +370,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.3.5' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.6' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -415,7 +434,7 @@ export default {
   methods: {
     async changeAdminPwd() {
       if (this.newPassword.length < 8) { await this.askAlert('新密码至少 8 位！'); return }
-      if (!(await this.askConfirm('确定要修改后台管理员（admin）密码吗？修改后插件会自动重启生效。'))) return
+      this.showPwdModal = false
       this.busy = true
       try {
         await postAction(['set_admin_pwd'], { adguardhome_new_password_b64: btoa(unescape(encodeURIComponent(this.newPassword))) })
@@ -960,6 +979,8 @@ export default {
 }
 .agh-eye:hover { color: var(--agh-brand-text); }
 .agh-input-pwd::-ms-reveal, .agh-input-pwd::-ms-clear { display: none; }
+.agh-curpwd { font-family: var(--agh-mono); font-size: 13px; color: var(--agh-text); min-width: 110px; }
+.agh-pwdform { display: flex; align-items: center; gap: 10px; }
 .agh-confirm-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
 .agh-updbtn { position: relative; }
 .agh-ver.is-upgrade {
