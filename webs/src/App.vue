@@ -197,6 +197,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.2.7</b>：更新索引优先走 api.github.com 拉取，避开 raw/jsdelivr 的 CDN 旧缓存。</p>
           <p><b>v1.2.6</b>：顶栏尺寸按 fancyss 源码对齐（标题 16px、标签 11px 等宽字体、按钮 23/26px 高）；有新版时版本号变橙色并显示目标版本。</p>
           <p><b>v1.2.5</b>：有新版时版本号红点不用点就亮（缓存上次检查结果，页面打开即显示，之后静默复查）。</p>
           <p><b>v1.2.4</b>：在线更新实测版，功能同 v1.2.3。</p>
@@ -312,7 +313,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.2.6' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.2.7' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -613,8 +614,8 @@ export default {
           if (!txt || !txt.trim()) continue
           const info = JSON.parse(txt)
           this.updateInfo = info
-          if (!info.ok && manual) {
-            this.updateError = info.error || '检查更新失败，请重试'
+          if (manual) {
+            if (!info.ok) this.updateError = info.error || '检查更新失败，请重试'
             try { this.updateLog = await getTempText('/_temp/agh_update_log.txt') } catch (e) { /* ignore */ }
           }
           return

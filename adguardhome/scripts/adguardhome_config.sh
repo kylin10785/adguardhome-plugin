@@ -638,11 +638,29 @@ index_str_field(){
 	grep -m1 "\"$1\"" "${UPDATE_INDEX_TMP}" | sed 's/.*: *"//;s/".*//'
 }
 
+fetch_index(){
+	# 索引优先走 api.github.com（无 CDN 缓存，实测 raw/jsdelivr 边缘缓存会给旧索引），失败再走镜像
+	local dl=""
+	if command -v curl >/dev/null 2>&1; then dl="curl"
+	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
+	fi
+	if [ -n "${dl}" ]; then
+		rm -f "${UPDATE_INDEX_TMP}"
+		${dl} -fsSLk --connect-timeout 8 --max-time 30 -x socks5h://127.0.0.1:23456 -H "Accept: application/vnd.github.raw+json" -o "${UPDATE_INDEX_TMP}" "https://api.github.com/repos/kylin10785/adguardhome-plugin/contents/packages/release-index.json" >/dev/null 2>/tmp/agh_dl_err.txt
+		if [ -s "${UPDATE_INDEX_TMP}" ] && grep -q '"version"' "${UPDATE_INDEX_TMP}"; then
+			echo_date "下载源 githubapi（proxy）成功。"
+			return 0
+		fi
+		echo_date "下载源 githubapi（proxy）失败（$(tail -n 1 /tmp/agh_dl_err.txt 2>/dev/null)），尝试镜像..."
+	fi
+	fetch_url "${UPDATE_INDEX_URL}" "${UPDATE_INDEX_TMP}" 30
+}
+
 check_update_run(){
 	mkdir -p /tmp/upload
 	local cur=$(dbus get adguardhome_version)
 	[ -z "${cur}" ] && cur="0.0.0"
-	if ! fetch_url "${UPDATE_INDEX_URL}" "${UPDATE_INDEX_TMP}" 30; then
+	if ! fetch_index; then
 		printf '{"ok":false,"current":"%s","latest":"","has_update":false,"changelog":"","file":"","size":0,"error":"无法获取更新信息，请检查路由器网络后重试"}\n' "${cur}" > ${UPDATE_JSON}
 		return 1
 	fi
@@ -682,7 +700,7 @@ do_update_run(){
 	local cur=$(dbus get adguardhome_version)
 	[ -z "${cur}" ] && cur="0.0.0"
 	echo_date "开始在线更新，当前版本 v${cur}，正在获取更新信息..."
-	fetch_url "${UPDATE_INDEX_URL}" "${UPDATE_INDEX_TMP}" 30 || update_fail "无法获取更新信息，请检查路由器网络后重试。"
+	fetch_index || update_fail "无法获取更新信息，请检查路由器网络后重试。"
 	local latest=$(index_str_field version)
 	local key=$(update_platform_key)
 	local line=$(grep -m1 "\"${key}\"" "${UPDATE_INDEX_TMP}")
