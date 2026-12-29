@@ -241,6 +241,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.7</b>：探针改未压缩版（修复部分机型 UPX 探针运行失败导致改密码不生效）。</p>
           <p><b>v1.3.6</b>：管理员密码行默认显示当前密码，点「修改密码」弹窗输入新密码。</p>
           <p><b>v1.3.5</b>：隐藏 Edge 密码框自带的显示图标，只留插件自己的。</p>
           <p><b>v1.3.4</b>：改密码失败时日志显示探针诊断信息，并增加备用哈希路径。</p>
@@ -370,7 +371,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.3.6' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.7' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'

@@ -862,8 +862,9 @@ set_admin_pwd)
 			echo_date "新密码为空，已取消。"
 		else
 			local new_hash=$(printf '%s' "${adguardhome_new_password_b64}" | ${PROBE_PATH} hashpw64 2>/tmp/agh_hashpw_err.txt)
+			local hash_rc=$?
 			if [ -z "${new_hash}" ]; then
-				echo_date "探针算哈希失败（收到 ${#adguardhome_new_password_b64} 字符，探针输出：$(cat /tmp/agh_hashpw_err.txt 2>/dev/null)），尝试备用方式..."
+				echo_date "探针算哈希失败（收到 ${#adguardhome_new_password_b64} 字符，退出码 ${hash_rc}，探针输出：$(cat /tmp/agh_hashpw_err.txt 2>/dev/null)），尝试备用方式..."
 				local plain_pwd=$(printf '%s' "${adguardhome_new_password_b64}" | base64 -d 2>/dev/null)
 				[ -n "${plain_pwd}" ] && new_hash=$(printf '%s' "${plain_pwd}" | ${PROBE_PATH} hashpw 2>/dev/null)
 			fi
