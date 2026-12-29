@@ -1,0 +1,140 @@
+/* AdGuard Home 插件页设计变量：四皮肤（ASUSWRT/ROG/TUF/TS·TX）
+ * 配色数值对齐 fancyss 3.7.0 的设计语言，变量与样式均为本项目自写。
+ * 作用域限定在 .agh-root 内，不污染固件原有样式。 */
+
+.agh-root {
+  /* ASUSWRT（默认）：Merlin 深石板 + 蓝 */
+  --agh-panel-bg: rgba(38, 50, 56, 0.92);
+  --agh-surface: rgba(0, 0, 0, 0.22);
+  --agh-btn-bg: rgba(255, 255, 255, 0.07);
+  --agh-input-bg: rgba(15, 22, 26, 0.68);
+  --agh-input-border: rgba(255, 255, 255, 0.20);
+  --agh-border: rgba(255, 255, 255, 0.14);
+  --agh-border-strong: rgba(255, 255, 255, 0.24);
+  --agh-text: #f0f4f8;
+  --agh-text-2: #c5d3da;
+  --agh-text-3: #9cb0bc;
+  --agh-brand: #4cb5ff;
+  --agh-brand-rgb: 76, 181, 255;
+  --agh-brand-soft: rgba(37, 128, 232, 0.18);
+  --agh-brand-border: rgba(76, 181, 255, 0.45);
+  --agh-brand-text: #86d0ff;
+  --agh-kv-left-bg: rgba(0, 0, 0, 0.16);
+  --agh-kv-hline: rgba(255, 255, 255, 0.06);
+  --agh-primary-bg: #1b6f8a;
+  --agh-primary-border: #2992b3;
+  --agh-primary-hover: #2383a1;
+  --agh-ok: #52dfae;
+  --agh-ok-text: #77e7a9;
+  --agh-warn: #f59e0b;
+  --agh-warn-text: #ffd38a;
+  --agh-block-text: #ff9898;
+  --agh-gold: #ffcc00;
+  --agh-hero-tint: rgba(24, 42, 54, 0.74);
+  --agh-radius: 8px;
+  --agh-radius-sm: 5px;
+  --agh-radius-pill: 999px;
+  --agh-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  --agh-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  --agh-mono: Menlo, Monaco, Consolas, "Courier New", monospace;
+
+  font-family: var(--agh-font);
+  color: var(--agh-text);
+  font-size: 13px;
+  line-height: 1.45;
+  color-scheme: dark;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.agh-root[data-skin="ROG"] {
+  --agh-panel-bg: rgba(24, 24, 28, 0.94);
+  --agh-surface: rgba(0, 0, 0, 0.24);
+  --agh-btn-bg: rgba(255, 255, 255, 0.06);
+  --agh-input-bg: rgba(12, 12, 15, 0.72);
+  --agh-text: #f2f2f2;
+  --agh-text-2: #c1c1c9;
+  --agh-text-3: #a1a2ae;
+  --agh-brand: #ff3535;
+  --agh-brand-rgb: 255, 53, 53;
+  --agh-brand-soft: rgba(255, 53, 53, 0.12);
+  --agh-brand-border: rgba(255, 53, 53, 0.48);
+  --agh-brand-text: #ff959f;
+  --agh-kv-left-bg: rgba(0, 0, 0, 0.20);
+  --agh-kv-hline: rgba(255, 255, 255, 0.065);
+  --agh-primary-bg: #9e1b24;
+  --agh-primary-border: #cf2a36;
+  --agh-primary-hover: #b9202b;
+  --agh-ok: #00d68f;
+  --agh-ok-text: #52dfae;
+  --agh-hero-tint: rgba(24, 12, 20, 0.52);
+  --agh-radius: 0px;
+  --agh-radius-sm: 2px;
+  --agh-radius-pill: 2px;
+  --agh-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.agh-root[data-skin="TUF"] {
+  --agh-panel-bg: rgba(28, 28, 29, 0.94);
+  --agh-surface: rgba(0, 0, 0, 0.26);
+  --agh-btn-bg: rgba(255, 255, 255, 0.06);
+  --agh-input-bg: rgba(18, 18, 20, 0.74);
+  --agh-text: #ebebeb;
+  --agh-text-2: #c6c6cb;
+  --agh-text-3: #aaa9ad;
+  --agh-brand: #ff9e1b;
+  --agh-brand-rgb: 255, 158, 27;
+  --agh-brand-soft: rgba(255, 158, 27, 0.14);
+  --agh-brand-border: rgba(255, 158, 27, 0.50);
+  --agh-brand-text: #ffbf64;
+  --agh-kv-left-bg: rgba(0, 0, 0, 0.20);
+  --agh-kv-hline: rgba(255, 255, 255, 0.065);
+  --agh-primary-bg: #90600e;
+  --agh-primary-border: #ff9e1b;
+  --agh-primary-hover: #a87616;
+  --agh-ok: #34d399;
+  --agh-ok-text: #6edfc2;
+  --agh-hero-tint: rgba(26, 20, 12, 0.50);
+  --agh-radius: 0px;
+  --agh-radius-sm: 2px;
+  --agh-radius-pill: 2px;
+  --agh-shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
+}
+
+.agh-root[data-skin="TS"],
+.agh-root[data-skin="TX"] {
+  --agh-panel-bg: rgba(11, 17, 20, 0.91);
+  --agh-surface: rgba(0, 0, 0, 0.32);
+  --agh-btn-bg: rgba(255, 255, 255, 0.07);
+  --agh-input-bg: rgba(10, 14, 18, 0.82);
+  --agh-input-border: rgba(46, 217, 195, 0.30);
+  --agh-border: rgba(46, 217, 195, 0.24);
+  --agh-border-strong: rgba(46, 217, 195, 0.38);
+  --agh-text: #eef6f7;
+  --agh-text-2: #b0c7ca;
+  --agh-text-3: #9aafaf;
+  --agh-brand: #2ed9c3;
+  --agh-brand-rgb: 46, 217, 195;
+  --agh-brand-soft: rgba(46, 217, 195, 0.14);
+  --agh-brand-border: rgba(46, 217, 195, 0.45);
+  --agh-brand-text: #62e4d5;
+  --agh-kv-left-bg: rgba(0, 0, 0, 0.22);
+  --agh-kv-hline: rgba(46, 217, 195, 0.08);
+  --agh-primary-bg: #158f80;
+  --agh-primary-border: #2ed9c3;
+  --agh-primary-hover: #1ba897;
+  --agh-ok: #2ed9c3;
+  --agh-ok-text: #56e4b4;
+  --agh-hero-tint: rgba(10, 32, 36, 0.66);
+  --agh-radius: 4px;
+  --agh-radius-sm: 3px;
+  --agh-radius-pill: 999px;
+  --agh-shadow: 0 2px 12px rgba(0, 0, 0, 0.30);
+}
+
+.agh-root *,
+.agh-root *::before,
+.agh-root *::after {
+  box-sizing: border-box;
+}

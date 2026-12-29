@@ -1,0 +1,9 @@
+{
+  "version": "1.2.0",
+  "changelog": "1.2.0: 新增在线更新：顶栏检查更新从 GitHub 仓库下载新版（多镜像回退、大小与 SHA-256 校验）一键升级，有新版时按钮显示红点；覆盖升级保留配置与设置。",
+  "packages": {
+    "mtk": {"file": "adguardhome_mtk_v1.2.0.tar.gz", "size": 8004840, "sha256": "a46e5e173cdfd2bd787806c38768644212bce55a933814e63243eef7da55d9ad"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.2.0.tar.gz", "size": 8023508, "sha256": "b0112e1d596518b4da3c04fd64bbe1a2bf9a27938153b9f7ea3311435ba37095"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.2.0.tar.gz", "size": 8004839, "sha256": "0783a23adfdd71021357775a3eae0142e64335b3e86376e91282d772c6a49b70"}
+  }
+}
