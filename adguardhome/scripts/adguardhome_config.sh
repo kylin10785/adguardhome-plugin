@@ -863,13 +863,22 @@ set_admin_pwd)
 		else
 			local new_hash=$(printf '%s' "${adguardhome_new_password}" | ${PROBE_PATH} hashpw 2>/dev/null)
 			if [ -n "${new_hash}" ]; then
-				awk -v h="${new_hash}" 'BEGIN{d=0} !d && /^    password: /{print "    password: " h; d=1; next} {print}' ${CONF_FILE} > ${CONF_FILE}.tmp && mv ${CONF_FILE}.tmp ${CONF_FILE}
-				dbus remove adguardhome_init_password >/dev/null 2>&1
-				echo_date "管理员密码已修改，正在重启 AdGuard Home 生效..."
-				if [ "${adguardhome_enable}" == "1" ]; then
-					start_agh
+				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖
+				close_agh_process
+				awk -v h="${new_hash}" 'BEGIN{d=0} !d && /^[[:space:]]*password: /{sub(/password: .*/, "password: " h); d=1} {print}' ${CONF_FILE} > ${CONF_FILE}.tmp && mv ${CONF_FILE}.tmp ${CONF_FILE}
+				if grep -qF "${new_hash}" ${CONF_FILE}; then
+					dbus remove adguardhome_init_password >/dev/null 2>&1
+					echo_date "管理员密码已修改，正在重启 AdGuard Home 生效..."
+					if [ "${adguardhome_enable}" == "1" ]; then
+						start_agh
+					fi
+					echo_date "完成，请用新密码登录后台。"
+				else
+					echo_date "密码修改失败：配置文件里没找到密码字段，未做改动。"
+					if [ "${adguardhome_enable}" == "1" ]; then
+						start_agh
+					fi
 				fi
-				echo_date "完成，请用新密码登录后台。"
 			else
 				echo_date "密码修改失败：新密码至少 8 位。"
 			fi

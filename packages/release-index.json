@@ -1,9 +1,9 @@
 {
-  "version": "1.3.1",
-  "changelog": "1.3.1: 基本设置新增管理员密码修改，改后自动重启生效。",
+  "version": "1.3.2",
+  "changelog": "1.3.2: 修复改管理员密码不生效；密码框加显示隐藏图标。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.3.1.tar.gz", "size": 8020711, "sha256": "8562a3951d51bd5406282e58635f1dc951de2ed8386aa7240ff002f7b5570d2f"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.1.tar.gz", "size": 8038164, "sha256": "49c1ed9c61b4b4e2ff7e24d1c7c154a65e961979e3846f06d6dae3302cbc7558"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.1.tar.gz", "size": 8020710, "sha256": "af232750e9549231b3c68e1103020676b559d0a73be4f909592d13a1f0107d4f"}
+    "mtk": {"file": "adguardhome_mtk_v1.3.2.tar.gz", "size": 8021987, "sha256": "bbab60fa6e6d4dbd4f847023ef21e599579373190256d3cc26e3aa39fc83667a"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.3.2.tar.gz", "size": 8039287, "sha256": "a1a330357c0adea3178444835f94e45fd851f531992ae39db1f373f61630af93"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.3.2.tar.gz", "size": 8021986, "sha256": "0d755853ef3df8758d9ff50708ac00c63869261afcd75b0884ae24929930ed7d"}
   }
 }

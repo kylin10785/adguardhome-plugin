@@ -114,7 +114,13 @@
       </div>
       <div class="agh-row">
         <span class="agh-rt">管理员密码</span>
-        <input class="agh-input agh-input-pwd" type="password" maxlength="64" v-model="newPassword" placeholder="输入新密码（至少 8 位）" autocomplete="new-password" />
+        <span class="agh-pwdwrap">
+          <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="输入新密码（至少 8 位）" autocomplete="new-password" />
+          <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
+            <svg v-if="!showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </span>
         <button type="button" class="agh-btn" :disabled="busy || !newPassword" @click="changeAdminPwd">修改密码</button>
         <span class="agh-rd">后台本身没有改密码功能，在这里改（账号 admin，改后自动重启生效）</span>
       </div>
@@ -218,6 +224,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.3.2</b>：修复改管理员密码可能不生效（先停核心再改配置并校验写入）；密码输入框加显示/隐藏图标。</p>
           <p><b>v1.3.1</b>：基本设置新增「管理员密码」修改（后台本身没有此功能），改后自动重启生效。</p>
           <p><b>v1.3.0</b>：首次安装自动完成初始化向导（端口按插件设置、随机管理员密码显示在插件页），不用再手动进向导改端口。</p>
           <p><b>v1.2.9</b>：确认/提示弹窗改为页面内样式，不再用浏览器原生弹窗。</p>
@@ -309,6 +316,7 @@ export default {
       clock: '',
       confirmBox: { show: false, text: '', okOnly: false, resolve: null },
       newPassword: '',
+      showPassword: false,
       savedSnapshot: ''
     }
   },
@@ -340,7 +348,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.3.1' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.3.2' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -940,7 +948,14 @@ export default {
   border: 1px solid rgba(245, 158, 11, 0.45); border-radius: var(--agh-radius);
 }
 .agh-initpwd .agh-mono { font-family: var(--agh-mono); font-size: 14px; }
-.agh-input-pwd { width: 200px; }
+.agh-pwdwrap { position: relative; display: inline-flex; align-items: center; }
+.agh-input-pwd { width: 200px; padding-right: 30px; }
+.agh-eye {
+  position: absolute; right: 4px; display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; border: none; background: transparent;
+  color: var(--agh-text-2); cursor: pointer;
+}
+.agh-eye:hover { color: var(--agh-brand-text); }
 .agh-confirm-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
 .agh-updbtn { position: relative; }
 .agh-ver.is-upgrade {
