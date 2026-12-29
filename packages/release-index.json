@@ -1,9 +1,9 @@
 {
-  "version": "1.4.0",
-  "changelog": "1.4.0: 修复改管理员密码哈希格式。",
+  "version": "1.4.1",
+  "changelog": "1.4.1: 管理员账号行显示用户名，弹窗可改用户名和密码。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.0.tar.gz", "size": 8068769, "sha256": "aaab248f48d50bc143172b789071ca139b0bea4fb6077ec9cad0fb8ec91b981a"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.0.tar.gz", "size": 8094161, "sha256": "59e6c07ea6114c2f1f5b773572704fb350e49ccf54e15d28dbbcc79ba490b498"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.0.tar.gz", "size": 8068768, "sha256": "4188521d0f77eacb92cd313be061e26cf3c8291cfe4915fe81823426f53fe733"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.1.tar.gz", "size": 8069445, "sha256": "2891a73fd3085f9a9e7bf3bbf0e6d980277cbc69429555b85f4f324ed17f7493"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.1.tar.gz", "size": 8094875, "sha256": "2e691035eb8dad32da6069d23faa662bbeec9ce2b4fa86897b41ec5b80ccf7d2"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.1.tar.gz", "size": 8069445, "sha256": "0f514696aa1dfe53e16be40f4e3001525686711d19d1fad524ba192dceec4805"}
   }
 }

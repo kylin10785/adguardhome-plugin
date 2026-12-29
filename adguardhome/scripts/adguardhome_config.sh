@@ -244,8 +244,10 @@ sys_info(){
 		filter_epoch=$(date -r "${newest}" "+%s" 2>/dev/null)
 		[ -z "${filter_epoch}" ] && filter_epoch=0
 	fi
+	local admin_name=$(awk '/^users:/{u=1} u && /- name:/{sub(/.*- name:[[:space:]]*/,""); print; exit}' ${CONF_FILE} 2>/dev/null)
+	[ -z "${admin_name}" ] && admin_name="admin"
 	if [ -z "${AGH_PID}" ]; then
-		http_response "-|-|-|${disk_str}|${filter_str}|-|${flash_mb}|${filter_epoch}"
+		http_response "-|-|-|${disk_str}|${filter_str}|-|${flash_mb}|${filter_epoch}|${admin_name}"
 		return
 	fi
 	local mem_kb=$(awk '/VmRSS/{print $2}' /proc/${AGH_PID}/status 2>/dev/null)
@@ -281,7 +283,7 @@ sys_info(){
 			latency=$(awk -v a="${t1}" -v b="${t2}" 'BEGIN{ ms=int((b-a)*1000); if (ms<1) ms=1; print ms }')
 		fi
 	fi
-	http_response "${mem_str}|${cpu_str}|${up_str}|${disk_str}|${filter_str}|${latency}|${flash_mb}|${filter_epoch}"
+	http_response "${mem_str}|${cpu_str}|${up_str}|${disk_str}|${filter_str}|${latency}|${flash_mb}|${filter_epoch}|${admin_name}"
 }
 
 dns_probe(){
@@ -857,32 +859,59 @@ set_admin_pwd)
 	http_response "$ACTION"
 	{
 		if [ ! -f "${CONF_FILE}" ]; then
-			echo_date "尚未初始化，无法修改管理员密码。"
-		elif [ -z "${adguardhome_new_hash_b64}" ]; then
-			echo_date "新密码为空，已取消。"
+			echo_date "尚未初始化，无法修改管理员账号。"
 		else
-			local new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | base64 -d 2>/dev/null)
-			[ -z "${new_hash}" ] && new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | openssl enc -base64 -d -A 2>/dev/null)
-			new_hash=$(printf '%s' "${new_hash}" | sed 's|^\$2b\$|$2a$|')
-			case "${new_hash}" in
-			'$2a$10$'*)
+			local new_hash=""
+			local new_name=""
+			if [ -n "${adguardhome_new_hash_b64}" ]; then
+				new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | base64 -d 2>/dev/null)
+				[ -z "${new_hash}" ] && new_hash=$(printf '%s' "${adguardhome_new_hash_b64}" | openssl enc -base64 -d -A 2>/dev/null)
+				new_hash=$(printf '%s' "${new_hash}" | sed 's|^\$2b\$|$2a$|')
+			fi
+			if [ -n "${adguardhome_new_name_b64}" ]; then
+				new_name=$(printf '%s' "${adguardhome_new_name_b64}" | base64 -d 2>/dev/null)
+				[ -z "${new_name}" ] && new_name=$(printf '%s' "${adguardhome_new_name_b64}" | openssl enc -base64 -d -A 2>/dev/null)
+			fi
+			local ok=1
+			if [ -n "${new_hash}" ]; then
+				case "${new_hash}" in
+				'$2a$10$'*) ;;
+				*) ok=0 ;;
+				esac
+			fi
+			if [ -n "${new_name}" ]; then
+				case "${new_name}" in
+				*[!A-Za-z0-9_.-]*) ok=0 ;;
+				esac
+			fi
+			if [ -z "${new_hash}" ] && [ -z "${new_name}" ]; then
+				ok=0
+			fi
+			if [ "${ok}" == "1" ]; then
 				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖
 				close_agh_process
-				awk -v h="${new_hash}" 'BEGIN{d=0} !d && /^[[:space:]]*password: /{sub(/password: .*/, "password: " h); d=1} {print}' ${CONF_FILE} > ${CONF_FILE}.tmp && mv ${CONF_FILE}.tmp ${CONF_FILE}
-				if grep -qF "${new_hash}" ${CONF_FILE}; then
-					dbus remove adguardhome_init_password >/dev/null 2>&1
-					echo_date "管理员密码已修改，正在重启 AdGuard Home 生效..."
-					if [ "${adguardhome_enable}" == "1" ]; then
-						start_agh
-					fi
-					echo_date "完成，请用新密码登录后台。"
-				else
-					echo_date "密码修改失败：配置文件里没找到密码字段，未做改动。"
-					if [ "${adguardhome_enable}" == "1" ]; then
-						start_agh
-					fi
+				awk -v h="${new_hash}" -v n="${new_name}" '
+					BEGIN{d1=0; d2=0; u=0}
+					/^users:/{u=1}
+					u && !d2 && n != "" && /- name:/{sub(/- name: .*/, "- name: " n); d2=1}
+					!d1 && h != "" && /^[[:space:]]*password: /{sub(/password: .*/, "password: " h); d1=1}
+					{print}' ${CONF_FILE} > ${CONF_FILE}.tmp && mv ${CONF_FILE}.tmp ${CONF_FILE}
+				dbus remove adguardhome_init_password >/dev/null 2>&1
+				echo_date "管理员账号已修改，正在重启 AdGuard Home 生效..."
+				if [ "${adguardhome_enable}" == "1" ]; then
+					start_agh
 				fi
-				;;
+				echo_date "完成，请用新账号密码登录后台。"
+			else
+				echo_date "修改失败：用户名只能含字母数字和 _.-，密码至少 8 位，未做改动。"
+			fi
+		fi
+		echo DD01N05S
+	} | tee -a ${LOG_FILE}
+	dbus remove adguardhome_new_hash_b64 >/dev/null 2>&1
+	dbus remove adguardhome_new_name_b64 >/dev/null 2>&1
+	unset_lock
+	;;
 			*)
 				echo_date "密码修改失败：哈希格式不对，未做改动。"
 				;;

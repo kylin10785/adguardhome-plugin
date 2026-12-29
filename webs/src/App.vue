@@ -113,13 +113,13 @@
         <span class="agh-rd">默认 3000，修改后点「保存 &amp; 应用」生效</span>
       </div>
       <div class="agh-row">
-        <span class="agh-rt">管理员密码</span>
-        <span class="agh-mono agh-curpwd">{{ showCurPassword && dbus.adguardhome_init_password ? dbus.adguardhome_init_password : '••••••••' }}</span>
+        <span class="agh-rt">管理员账号</span>
+        <span class="agh-mono agh-curpwd">{{ sys.adminName }} / {{ showCurPassword && dbus.adguardhome_init_password ? dbus.adguardhome_init_password : '••••••••' }}</span>
         <button v-if="dbus.adguardhome_init_password" type="button" class="agh-eye agh-eye-inline" :title="showCurPassword ? '隐藏密码' : '显示密码'" @click="showCurPassword = !showCurPassword">
           <svg v-if="!showCurPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
         </button>
-        <button type="button" class="agh-btn" :disabled="busy" @click="showPwdModal = true">修改密码</button>
+        <button type="button" class="agh-btn" :disabled="busy" @click="openPwdModal">修改账号</button>
         <span class="agh-rd">{{ dbus.adguardhome_init_password ? '当前为初始化随机密码，改成自己的更安全' : '账号 admin，后台本身没有改密码功能，在这里改' }}</span>
       </div>
     </div>
@@ -220,12 +220,16 @@
     <!-- 修改管理员密码弹窗 -->
     <div v-if="showPwdModal" class="agh-mask agh-mask-top" @click.self="showPwdModal = false">
       <div class="agh-modal agh-modal-sm">
-        <div class="agh-modal-hd"><b>修改管理员密码</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showPwdModal = false">✕</button></div>
+        <div class="agh-modal-hd"><b>修改管理员账号</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showPwdModal = false">✕</button></div>
         <div class="agh-modal-bd">
           <div class="agh-pwdform">
+            <span>用户名</span>
+            <input class="agh-input agh-input-pwd" type="text" maxlength="32" v-model="newName" placeholder="字母数字和 _.-" autocomplete="username" />
+          </div>
+          <div class="agh-pwdform" style="margin-top:10px">
             <span>新密码</span>
             <span class="agh-pwdwrap">
-              <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="至少 8 位" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
+              <input class="agh-input agh-input-pwd" :type="showPassword ? 'text' : 'password'" maxlength="64" v-model="newPassword" placeholder="至少 8 位，留空不改密码" autocomplete="new-password" @keyup.enter="changeAdminPwd" />
               <button type="button" class="agh-eye" :title="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">
                 <svg v-if="!showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -235,7 +239,7 @@
         </div>
         <div class="agh-confirm-ft">
           <button type="button" class="agh-btn" @click="showPwdModal = false">取消</button>
-          <button type="button" class="agh-btn agh-pri" :disabled="busy || !newPassword" @click="changeAdminPwd">确定修改</button>
+          <button type="button" class="agh-btn agh-pri" :disabled="busy || (!newPassword && !newName)" @click="changeAdminPwd">确定修改</button>
         </div>
       </div>
     </div>
@@ -245,6 +249,7 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.1</b>：管理员账号行显示当前用户名，弹窗可同时改用户名和密码。</p>
           <p><b>v1.4.0</b>：修复改密码哈希格式（$2b$ 转 $2a$）。</p>
           <p><b>v1.3.9</b>：修复 1.3.8 页面加载失败（bcrypt 库引入方式）。</p>
           <p><b>v1.3.8</b>：改管理员密码改在浏览器端算 bcrypt 哈希（探针在部分机型上运行失败），后端只写配置。</p>
@@ -328,7 +333,7 @@ export default {
         { key: 'log', label: '查看日志' }
       ],
       statusText: '',
-      sys: { mem: '-', cpu: '-', uptime: '-', disk: '-', filters: '-', latency: '-', flash: '-', filterEpoch: 0 },
+      sys: { mem: '-', cpu: '-', uptime: '-', disk: '-', filters: '-', latency: '-', flash: '-', filterEpoch: 0, adminName: 'admin' },
       showDetail: false,
       showChangelog: false,
       showUpdate: false,
@@ -349,6 +354,7 @@ export default {
       showPassword: false,
       showPwdModal: false,
       showCurPassword: false,
+      newName: '',
       savedSnapshot: ''
     }
   },
@@ -380,7 +386,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.0' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.1' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -442,13 +448,28 @@ export default {
     clearInterval(this._t1); clearInterval(this._t2); clearInterval(this._t3); clearInterval(this._t4)
   },
   methods: {
+    openPwdModal() {
+      this.newName = this.sys.adminName || 'admin'
+      this.newPassword = ''
+      this.showPwdModal = true
+    },
     async changeAdminPwd() {
-      if (this.newPassword.length < 8) { await this.askAlert('新密码至少 8 位！'); return }
+      const name = (this.newName || '').trim()
+      if (name && !/^[A-Za-z0-9_.-]+$/.test(name)) { await this.askAlert('用户名只能含字母数字和 _.- ！'); return }
+      if (this.newPassword && this.newPassword.length < 8) { await this.askAlert('新密码至少 8 位！'); return }
+      if (!this.newPassword && (!name || name === this.sys.adminName)) { await this.askAlert('没有要修改的内容！'); return }
       this.showPwdModal = false
       this.busy = true
       try {
-        const hash = bcrypt.hashSync(this.newPassword, 10).replace('$2b$', '$2a$')
-        await postAction(['set_admin_pwd'], { adguardhome_new_hash_b64: btoa(hash) })
+        const fields = {}
+        if (this.newPassword) {
+          const hash = bcrypt.hashSync(this.newPassword, 10).replace('$2b$', '$2a$')
+          fields.adguardhome_new_hash_b64 = btoa(hash)
+        }
+        if (name && name !== this.sys.adminName) {
+          fields.adguardhome_new_name_b64 = btoa(name)
+        }
+        await postAction(['set_admin_pwd'], fields)
         this.newPassword = ''
         this.tab = 'log'
         await this.pollLog()
@@ -457,7 +478,7 @@ export default {
         this.tab = 'log'
       } finally {
         this.busy = false
-        this.refreshDbus(); this.refreshStatus()
+        this.refreshDbus(); this.refreshStatus(); this.refreshSysinfo()
       }
     },
     async clearInitPwd() {
@@ -528,6 +549,7 @@ export default {
           this.sys.latency = p[5]; this.sys.flash = p[6]
           this.sys.filterEpoch = parseInt(p[7], 10) || 0
         }
+        if (p.length >= 9 && p[8]) this.sys.adminName = p[8]
       } catch (e) { /* 下个周期重试 */ }
     },
     fieldsFor(enableFlag) {
