@@ -858,10 +858,10 @@ set_admin_pwd)
 	{
 		if [ ! -f "${CONF_FILE}" ]; then
 			echo_date "尚未初始化，无法修改管理员密码。"
-		elif [ -z "${adguardhome_new_password}" ]; then
+		elif [ -z "${adguardhome_new_password_b64}" ]; then
 			echo_date "新密码为空，已取消。"
 		else
-			local new_hash=$(printf '%s' "${adguardhome_new_password}" | ${PROBE_PATH} hashpw 2>/dev/null)
+			local new_hash=$(printf '%s' "${adguardhome_new_password_b64}" | ${PROBE_PATH} hashpw64 2>/dev/null)
 			if [ -n "${new_hash}" ]; then
 				# 先停核心再改配置，防止核心退出时把内存里的旧配置写回覆盖
 				close_agh_process
@@ -885,7 +885,7 @@ set_admin_pwd)
 		fi
 		echo DD01N05S
 	} | tee -a ${LOG_FILE}
-	dbus remove adguardhome_new_password >/dev/null 2>&1
+	dbus remove adguardhome_new_password_b64 >/dev/null 2>&1
 	unset_lock
 	;;
 esac

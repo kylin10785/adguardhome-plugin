@@ -102,15 +102,65 @@ fn wizard(web_port: u16, dns_port: u16) -> i32 {
     1
 }
 
+fn b64_decode(s: &str) -> Option<Vec<u8>> {
+    fn val(c: u8) -> Option<u32> {
+        match c {
+            b'A'..=b'Z' => Some((c - b'A') as u32),
+            b'a'..=b'z' => Some((c - b'a' + 26) as u32),
+            b'0'..=b'9' => Some((c - b'0' + 52) as u32),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    }
+    let bytes: Vec<u8> = s.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+    let mut out = Vec::new();
+    for chunk in bytes.chunks(4) {
+        if chunk.len() < 2 {
+            return None;
+        }
+        let mut n: u32 = 0;
+        let mut pad = 0;
+        for i in 0..4 {
+            n <<= 6;
+            if i < chunk.len() && chunk[i] != b'=' {
+                n |= val(chunk[i])?;
+            } else {
+                pad += 1;
+            }
+        }
+        out.push((n >> 16) as u8);
+        if pad < 2 {
+            out.push((n >> 8) as u8);
+        }
+        if pad < 1 {
+            out.push(n as u8);
+        }
+    }
+    Some(out)
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
-    if args.len() == 2 && args[1] == "hashpw" {
+    if args.len() == 2 && (args[1] == "hashpw" || args[1] == "hashpw64") {
         // 从 stdin 读新密码（避免出现在进程列表），输出 bcrypt 哈希（$2a$ 前缀，AGH 认）
         let mut pw = String::new();
         if std::io::stdin().read_to_string(&mut pw).is_err() {
             exit(1);
         }
         let pw = pw.trim_end_matches(['\n', '\r']);
+        let pw_owned;
+        let pw = if args[1] == "hashpw64" {
+            match b64_decode(pw) {
+                Some(v) => {
+                    pw_owned = String::from_utf8_lossy(&v).into_owned();
+                    &pw_owned
+                }
+                None => exit(1),
+            }
+        } else {
+            pw
+        };
         if pw.chars().count() < 8 {
             eprintln!("password too short");
             exit(2);
