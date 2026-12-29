@@ -1,9 +1,9 @@
 {
-  "version": "1.4.8",
-  "changelog": "1.4.8: 修复改账号残留字段误判。",
+  "version": "1.4.9",
+  "changelog": "1.4.9: 改账号诊断日志。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.8.tar.gz", "size": 8069365, "sha256": "bbe79397c7b25d99f6f08455bf8110bb747df0e8eb8fdab15dea6f54f5da28fe"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.8.tar.gz", "size": 8094809, "sha256": "e10f9fce7e3891c2f7489f6a49dd03749dbb79b933bb8a448f4a8294dc38570c"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.8.tar.gz", "size": 8069364, "sha256": "d1d698631315ac51749409c2634384c7edaf79517a38870b498e148fdba5f907"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.9.tar.gz", "size": 8069474, "sha256": "ba41adf048f2522e7a06f2b66204f6beb97777e11bfa4a477d3093ab409b8d29"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.9.tar.gz", "size": 8094919, "sha256": "b10014f93f0a141b8fdf5ee319ff299d1c8f25dea93593220a197a8c8ba7465d"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.9.tar.gz", "size": 8069473, "sha256": "34223ff193d383ce6a2fccf3398f17a655ff93c62756ab1b523478ee5b90e2d5"}
   }
 }
