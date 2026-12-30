@@ -1,7 +1,20 @@
 #!/bin/sh
 
 source /koolshare/scripts/base.sh
-eval $(dbus export adguardhome_)
+# 只取插件用到的字段，逐个 dbus get；不再 eval dbus export 的输出，
+# 避免字段值里的 shell 元字符被当成命令执行。
+adguardhome_enable=$(dbus get adguardhome_enable)
+adguardhome_watchdog=$(dbus get adguardhome_watchdog)
+adguardhome_takeover=$(dbus get adguardhome_takeover)
+adguardhome_querylog=$(dbus get adguardhome_querylog)
+adguardhome_stats=$(dbus get adguardhome_stats)
+adguardhome_dns_port=$(dbus get adguardhome_dns_port)
+adguardhome_web_port=$(dbus get adguardhome_web_port)
+adguardhome_reset_data=$(dbus get adguardhome_reset_data)
+adguardhome_reset_config=$(dbus get adguardhome_reset_config)
+adguardhome_chunk=$(dbus get adguardhome_chunk)
+adguardhome_new_hash_b64=$(dbus get adguardhome_new_hash_b64)
+adguardhome_new_name_b64=$(dbus get adguardhome_new_name_b64)
 alias echo_date='echo 【$(TZ=UTC-8 date -R +%Y年%m月%d日\ %X)】:'
 LOG_FILE=/tmp/upload/adguardhome_log.txt
 CORE_LOG=/tmp/upload/adguardhome_core.txt
@@ -583,8 +596,9 @@ update_platform_key(){
 }
 
 fetch_url(){
-	# $1=raw.githubusercontent 地址 $2=保存路径 $3=单源最长秒数；依次试镜像，首个成功即停
-	local raw="$1" out="$2" maxt="${3:-30}"
+	# $1=raw.githubusercontent 地址 $2=保存路径 $3=单源最长秒数 $4=github（仅 GitHub 源，不用第三方镜像）
+	# 依次试镜像，首个成功即停
+	local raw="$1" out="$2" maxt="${3:-30}" only_github="$4"
 	local rest owner repo branch path name url
 	rest=${raw#https://raw.githubusercontent.com/}
 	owner=$(echo "${rest}" | cut -d/ -f1)
@@ -608,6 +622,11 @@ fetch_url(){
 	esac
 	local plan="fastly:direct gcore:direct ghfast:direct ghproxy:direct github:direct"
 	[ "${dl}" != "wget" ] && plan="github:proxy ${plan}"
+	if [ "${only_github}" = "github" ]; then
+		# 索引是安装包哈希的信任根，只能从 GitHub 取；第三方镜像可能同时替换索引和安装包
+		plan="github:direct"
+		[ "${dl}" != "wget" ] && plan="github:proxy github:direct"
+	fi
 	local entry via
 	for entry in ${plan}; do
 		name=${entry%%:*}
@@ -622,13 +641,15 @@ fetch_url(){
 		rm -f "${out}"
 		local rc=0
 		if [ "${dl}" = "wget" ]; then
-			wget --no-check-certificate -T "${maxt}" -O "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
+			# 必须校验证书；不再用 --no-check-certificate，证书异常就失败
+			wget -T "${maxt}" -O "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		elif [ "${via}" = "proxy" ]; then
-			${dl} -fsSLk --connect-timeout 8 --max-time "${maxt}" -x socks5h://127.0.0.1:23456 -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
+			${dl} -fsSL --connect-timeout 8 --max-time "${maxt}" -x socks5h://127.0.0.1:23456 -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		else
-			${dl} -fsSLk --connect-timeout 8 --max-time "${maxt}" -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
+			${dl} -fsSL --connect-timeout 8 --max-time "${maxt}" -o "${out}" "${url}" >/dev/null 2>/tmp/agh_dl_err.txt || rc=$?
 		fi
-		if [ -s "${out}" ]; then
+		# 必须 rc=0 且文件非空才算成功：证书/连接失败时不能拿半截文件继续
+		if [ "${rc}" = "0" ] && [ -s "${out}" ]; then
 			echo_date "下载源 ${name}（${via}）成功。"
 			return 0
 		fi
@@ -652,21 +673,22 @@ index_str_field(){
 }
 
 fetch_index(){
-	# 索引优先走 api.github.com（无 CDN 缓存，实测 raw/jsdelivr 边缘缓存会给旧索引），失败再走镜像
+	# 索引优先走 api.github.com（无 CDN 缓存，实测 raw/jsdelivr 边缘缓存会给旧索引），
+	# 失败只回落到 GitHub raw（代理/直连），绝不走第三方镜像
 	local dl=""
 	if command -v curl >/dev/null 2>&1; then dl="curl"
 	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
 	fi
 	if [ -n "${dl}" ]; then
 		rm -f "${UPDATE_INDEX_TMP}"
-		${dl} -fsSLk --connect-timeout 8 --max-time 30 -x socks5h://127.0.0.1:23456 -H "Accept: application/vnd.github.raw+json" -o "${UPDATE_INDEX_TMP}" "https://api.github.com/repos/kylin10785/adguardhome-plugin/contents/packages/release-index.json" >/dev/null 2>/tmp/agh_dl_err.txt
+		${dl} -fsSL --connect-timeout 8 --max-time 30 -x socks5h://127.0.0.1:23456 -H "Accept: application/vnd.github.raw+json" -o "${UPDATE_INDEX_TMP}" "https://api.github.com/repos/kylin10785/adguardhome-plugin/contents/packages/release-index.json" >/dev/null 2>/tmp/agh_dl_err.txt
 		if [ -s "${UPDATE_INDEX_TMP}" ] && grep -q '"version"' "${UPDATE_INDEX_TMP}"; then
 			echo_date "下载源 githubapi（proxy）成功。"
 			return 0
 		fi
-		echo_date "下载源 githubapi（proxy）失败（$(tail -n 1 /tmp/agh_dl_err.txt 2>/dev/null)），尝试镜像..."
+		echo_date "下载源 githubapi（proxy）失败（$(tail -n 1 /tmp/agh_dl_err.txt 2>/dev/null)），尝试 GitHub raw..."
 	fi
-	fetch_url "${UPDATE_INDEX_URL}" "${UPDATE_INDEX_TMP}" 30
+	fetch_url "${UPDATE_INDEX_URL}" "${UPDATE_INDEX_TMP}" 30 github
 }
 
 check_update_run(){
@@ -723,27 +745,54 @@ do_update_run(){
 	if [ -z "${latest}" ] || [ -z "${file}" ]; then
 		update_fail "更新索引解析失败，请稍后重试或改用离线包。"
 	fi
+	case "${file}" in
+	*/*|*..*)
+		update_fail "更新索引里的文件名异常，已中止。"
+		;;
+	esac
 	if [ "$(ver_cmp "${latest}" "${cur}")" != "1" ]; then
 		update_fail "当前已是最新版本 v${cur}，无需更新。"
 	fi
+	# 先校验索引字段完整性再下载，缺任一校验值直接中止（fail-closed）
+	if [ -z "${size}" ] || [ "${size}" = "0" ]; then
+		update_fail "更新索引缺少安装包大小，无法校验完整性，已中止。"
+	fi
+	case "${size}" in
+	*[!0-9]*)
+		update_fail "更新索引里的安装包大小格式异常，已中止。"
+		;;
+	esac
+	if [ -z "${sha}" ]; then
+		update_fail "更新索引缺少 SHA-256，无法校验安装包完整性，已中止。"
+	fi
+	case "${sha}" in
+	*[!0-9a-fA-F]*)
+		update_fail "更新索引里的 SHA-256 格式异常，已中止。"
+		;;
+	esac
+	if [ ${#sha} -ne 64 ]; then
+		update_fail "更新索引里的 SHA-256 长度异常，已中止。"
+	fi
+	sha=$(echo "${sha}" | tr 'A-F' 'a-f')
 	echo_date "发现新版本 v${latest}（${key} 包 ${file}），开始下载..."
 	fetch_url "${UPDATE_PKG_BASE}/${file}" "${UPDATE_PKG_TMP}" 300 || update_fail "安装包下载失败，请检查网络后重试。"
 	local actual_size=$(wc -c < ${UPDATE_PKG_TMP} | tr -d ' ')
-	if [ -n "${size}" ] && [ "${actual_size}" != "${size}" ]; then
+	if [ "${actual_size}" != "${size}" ]; then
 		update_fail "安装包大小校验失败（应为 ${size} 字节，实际 ${actual_size} 字节），已中止。"
 	fi
-	if [ -n "${sha}" ]; then
-		local actual_sha=""
-		if command -v sha256sum >/dev/null 2>&1; then
-			actual_sha=$(sha256sum ${UPDATE_PKG_TMP} | awk '{print $1}')
-		elif command -v openssl >/dev/null 2>&1; then
-			actual_sha=$(openssl dgst -sha256 ${UPDATE_PKG_TMP} | awk '{print $NF}')
-		fi
-		if [ -n "${actual_sha}" ] && [ "${actual_sha}" != "${sha}" ]; then
-			update_fail "安装包 SHA-256 校验失败，已中止。"
-		fi
-		echo_date "安装包大小与 SHA-256 校验通过。"
+	local actual_sha=""
+	if command -v sha256sum >/dev/null 2>&1; then
+		actual_sha=$(sha256sum ${UPDATE_PKG_TMP} | awk '{print $1}')
+	elif command -v openssl >/dev/null 2>&1; then
+		actual_sha=$(openssl dgst -sha256 ${UPDATE_PKG_TMP} | awk '{print $NF}')
 	fi
+	if [ -z "${actual_sha}" ]; then
+		update_fail "本机没有 SHA-256 校验工具（sha256sum / openssl），无法校验安装包，已中止。"
+	fi
+	if [ "${actual_sha}" != "${sha}" ]; then
+		update_fail "安装包 SHA-256 校验失败，已中止。"
+	fi
+	echo_date "安装包大小与 SHA-256 校验通过。"
 	echo_date "正在解压安装包..."
 	rm -rf /tmp/adguardhome
 	tar -xzf ${UPDATE_PKG_TMP} -C /tmp || update_fail "安装包解压失败。"

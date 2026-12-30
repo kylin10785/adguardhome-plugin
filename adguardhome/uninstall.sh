@@ -1,5 +1,5 @@
 #!/bin/sh
-eval $(dbus export adguardhome_)
+adguardhome_enable=$(dbus get adguardhome_enable)
 source /koolshare/scripts/base.sh
 
 if [ "$adguardhome_enable" == "1" ];then

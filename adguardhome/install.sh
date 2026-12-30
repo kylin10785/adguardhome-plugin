@@ -97,11 +97,12 @@ exit_install(){
 			echo_date "本插件适用于【koolshare 梅林改/官改 mtk】固件平台！"
 			echo_date "你的固件平台不能安装！！!"
 			echo_date "退出安装！"
-			rm -rf /tmp/${module}* >/dev/null 2>&1
+			# 只删解压根目录，绝不能用通配符误删 /tmp/adguardhome-data*、PID 文件等运行数据
+			rm -rf "/tmp/${module}" >/dev/null 2>&1
 			exit 1
 			;;
 		0|*)
-			rm -rf /tmp/${module}* >/dev/null 2>&1
+			rm -rf "/tmp/${module}" >/dev/null 2>&1
 			exit 0
 			;;
 	esac
