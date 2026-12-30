@@ -1,9 +1,9 @@
 {
-  "version": "1.4.16",
-  "changelog": "1.4.16: 状态卡指标改名内存/闪存。",
+  "version": "1.4.17",
+  "changelog": "1.4.17: 在线更新强制 TLS 与 SHA-256 校验（索引只从 GitHub 获取、校验字段缺失直接中止）；安装清理不再误删数据目录；去掉 dbus eval 注入风险。",
   "packages": {
-    "mtk": {"file": "adguardhome_mtk_v1.4.16.tar.gz", "size": 8068586, "sha256": "e8f3a88bc099b93381075ddfc51a890a2a9c99694ab8db1aa097a57b6e2a42e8"},
-    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.16.tar.gz", "size": 8093870, "sha256": "db3a39e042ef245cdf77c5ec46dec20acbb186049159c3d8409b2939615c9a96"},
-    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.16.tar.gz", "size": 8068585, "sha256": "0e988e6e12d7d8b092025f958b039c0d96096d495b63d9daee2c46c2c54eec2f"}
+    "mtk": {"file": "adguardhome_mtk_v1.4.17.tar.gz", "size": 8069439, "sha256": "1db7603699922247485af57610947389b0696636e54eb3689ec1cb0012bd6c72"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.17.tar.gz", "size": 8094856, "sha256": "b8e8b416d6dabf84c1bf0a1ea93e14d9700ad097ad2b9fe61b96c6839e7b3e9a"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.17.tar.gz", "size": 8069439, "sha256": "8e290dac8bbaf2e6a961f97abbd65c052e38cf7c28cfa4d09578f7c9cea4b345"}
   }
 }
