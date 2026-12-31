@@ -2,7 +2,7 @@ use std::env;
 use std::io::{Read, Write};
 use std::net::{TcpStream, UdpSocket};
 use std::process::exit;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 fn build_query(domain: &str) -> Vec<u8> {
     let mut q = Vec::with_capacity(64);
@@ -182,8 +182,41 @@ fn main() {
         }
         exit(wizard(web, dns));
     }
+    if args.len() == 5 && args[1] == "query" {
+        // agh-probe query <host> <port> <domain>：向上游发 UDP DNS 查询测通断与延迟
+        let port: u16 = match args[3].parse() {
+            Ok(p) if p >= 1 => p,
+            _ => {
+                eprintln!("bad port");
+                exit(2);
+            }
+        };
+        let domain = args[4].strip_suffix('.').unwrap_or(&args[4]);
+        let bind = if args[2].contains(':') { "[::]:0" } else { "0.0.0.0:0" };
+        let sock = match UdpSocket::bind(bind) {
+            Ok(s) => s,
+            Err(_) => exit(1),
+        };
+        if sock.connect((args[2].as_str(), port)).is_err() {
+            exit(1);
+        }
+        let _ = sock.set_read_timeout(Some(Duration::from_secs(3)));
+        let t0 = Instant::now();
+        if sock.send(&build_query(domain)).is_err() {
+            exit(1);
+        }
+        let mut buf = [0u8; 4096];
+        let n = match sock.recv(&mut buf) {
+            Ok(n) if n >= 12 => n,
+            _ => exit(1),
+        };
+        let ms = t0.elapsed().as_millis().max(1);
+        let (ancount, rcode, addr) = parse_response(&buf[..n]);
+        println!("ancount={} rcode={} addr={} ms={}", ancount, rcode, addr, ms);
+        return;
+    }
     if args.len() != 3 {
-        eprintln!("usage: agh-probe <port> <domain> | agh-probe wizard <web_port> <dns_port>");
+        eprintln!("usage: agh-probe <port> <domain> | agh-probe wizard <web_port> <dns_port> | agh-probe query <host> <port> <domain>");
         exit(2);
     }
     let port: i64 = match args[1].parse() {

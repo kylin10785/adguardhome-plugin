@@ -41,24 +41,25 @@ get_fw_type() {
 platform_test(){
 	local LINUX_VER=$(uname -r|awk -F"." '{print $1$2}')
 	if [ -d "/koolshare" -a -f "/usr/bin/skipd" -a "${LINUX_VER}" -ge "41" ];then
-		echo_date 机型："${MODEL} ${FW_TYPE_NAME} 符合安装要求，开始安装插件！"
+		echo_date "机型：${MODEL} ${FW_TYPE_NAME}，符合要求。"
 	else
 		exit_install 1
 	fi
 	local AVAIL_KB=$(df /koolshare | tail -n1 | awk '{print $4}')
 	if [ -n "${AVAIL_KB}" ]; then
-		echo_date "安装空间检查：/koolshare 剩余约 $((AVAIL_KB / 1024)) MB"
+		echo_date "安装空间：剩余约 $((AVAIL_KB / 1024)) MB"
 		if [ "${AVAIL_KB}" -lt "12288" ]; then
-			echo_date "剩余空间不足 12MB，无法安装 AdGuard Home 插件！请先清理空间后重试。"
+			echo_date "剩余空间不足 12MB，无法安装！请清理后重试。"
 			exit_install 1
 		fi
 		if [ "${AVAIL_KB}" -lt "30720" ]; then
-			echo_date "提醒：剩余空间不足 30MB，规则与统计数据还会占用几 MB，建议清理空间后再长期使用。"
+			echo_date "提醒：剩余空间不足 30MB，建议清理后再用。"
 		fi
 	fi
 	chmod +x "${DIR}/bin/AdGuardHome" "${DIR}/bin/agh-probe" 2>/dev/null
 	if ! "${DIR}/bin/AdGuardHome" --version >/dev/null 2>&1; then
-		echo_date "核心程序无法在本机运行，可能下错了安装包（博通机型分 32 位/64 位两个包，请按机型重选；联发科机型请用 mtk 包）。"
+		echo_date "核心无法在本机运行，可能下错了包。"
+			echo_date "博通分 32/64 位包，联发科用 mtk 包。"
 		exit_install 1
 	fi
 }
@@ -94,7 +95,7 @@ exit_install(){
 	local state=$1
 	case $state in
 		1)
-			echo_date "本插件适用于【koolshare 梅林改/官改 mtk】固件平台！"
+			echo_date "本插件适用于 koolshare mtk 平台！"
 			echo_date "你的固件平台不能安装！！!"
 			echo_date "退出安装！"
 			# 只删解压根目录，绝不能用通配符误删 /tmp/adguardhome-data*、PID 文件等运行数据
@@ -120,6 +121,20 @@ install_now() {
 	local DESCR="全网广告与追踪拦截DNS服务器"
 	local PLVER=$(cat ${DIR}/version)
 
+	# 覆盖升级先清旧版后台循环与残留锁：旧循环可能继承旧锁 fd 占锁，
+	# 不清会导致新版开启/重启全部超时。只杀 pid 文件登记的循环及其子进程。
+	for pf in /tmp/adguardhome_logcap.pid /tmp/adguardhome_dbbak.pid; do
+		[ -f "${pf}" ] || continue
+		pid=$(cat "${pf}" 2>/dev/null)
+		case "${pid}" in ''|*[!0-9]*) continue ;; esac
+		for d in /proc/[0-9]*; do
+			ppid=$(awk '{print $4}' "${d}/stat" 2>/dev/null)
+			[ "${ppid}" = "${pid}" ] && kill "${d#/proc/}" >/dev/null 2>&1
+		done
+		kill "${pid}" >/dev/null 2>&1; kill -9 "${pid}" >/dev/null 2>&1
+		rm -f "${pf}"
+	done
+	rm -f /var/lock/adguardhome.lock /var/lock/adguardhome-v2.lock
 	local ENABLE=$(dbus get ${module}_enable)
 	local AGH_PROCESS=$(pidof AdGuardHome)
 	if [ "${ENABLE}" == "1" -o -n "${AGH_PROCESS}" ];then
@@ -172,20 +187,31 @@ install_now() {
 	dbus_nset ${module}_watchdog "1"
 	dbus_nset ${module}_dns_port "5335"
 	dbus_nset ${module}_web_port "3000"
-	dbus_nset ${module}_querylog "0"
-	dbus_nset ${module}_stats "1"
-	# 接管全家 DNS：仅全新安装默认开启；覆盖升级默认关闭，不动已有串联
-	if [ -z "${ENABLE}" ]; then
-		dbus_nset ${module}_takeover "1"
-	else
-		dbus_nset ${module}_takeover "0"
+	rm -f /koolshare/configs/adguardhome/data/querylog.json /koolshare/configs/adguardhome/data/querylog.json.1
+	dbus_nset ${module}_stats_interval "24h"
+	# 工作模式：已有模式不覆盖；无模式时自动检测——fancyss 已装且开启默认串联，
+	# 否则接管全家（开启后生效，首装不自动启动）
+	if [ -z "$(dbus get ${module}_mode)" ]; then
+		if [ -x /koolshare/scripts/ss_config.sh ] && [ "$(dbus get ss_basic_enable)" == "1" ]; then
+			dbus set ${module}_mode="fancyss"
+			echo_date "检测到 fancyss 已开启，默认串联模式。"
+		else
+			dbus set ${module}_mode="takeover"
+		fi
 	fi
+	# 清理已废弃的旧版 dbus 键（接管开关/统计开关/初始密码/改账号/串联备份）
+	for k in takeover stats querylog init_password new_hash_b64 new_name_b64 fancyss_dns_bak payload_b64; do
+		dbus remove ${module}_${k} >/dev/null 2>&1
+	done
 	dbus_nset ${module}_reset_data "0"
 	dbus_nset ${module}_reset_config "0"
 
 	if [ "${ENABLE}" == "1" ];then
 		echo_date "安装完毕，重新启用${TITLE}插件！"
 		sh /koolshare/scripts/${module}_config.sh boot_up
+	elif [ -z "${ENABLE}" ];then
+		echo_date "首装不自动启动，先到插件页设置。"
+		echo_date "选好模式与端口后打开开关即可。"
 	fi
 
 	echo_date "${TITLE}插件安装完毕！"

@@ -5,6 +5,7 @@
 .agh-root {
   /* ASUSWRT（默认）：Merlin 深石板 + 蓝 */
   --agh-panel-bg: rgba(38, 50, 56, 0.92);
+  --agh-solid-bg: #263238;
   --agh-surface: rgba(0, 0, 0, 0.22);
   --agh-btn-bg: rgba(255, 255, 255, 0.07);
   --agh-input-bg: rgba(15, 22, 26, 0.68);
@@ -21,6 +22,8 @@
   --agh-brand-text: #86d0ff;
   --agh-kv-left-bg: rgba(0, 0, 0, 0.16);
   --agh-kv-hline: rgba(255, 255, 255, 0.06);
+  --agh-kv-vline: rgba(255, 255, 255, 0.09);
+  --agh-surface-hover: rgba(255, 255, 255, 0.035);
   --agh-primary-bg: #1b6f8a;
   --agh-primary-border: #2992b3;
   --agh-primary-hover: #2383a1;
@@ -50,6 +53,7 @@
 
 .agh-root[data-skin="ROG"] {
   --agh-panel-bg: rgba(24, 24, 28, 0.94);
+  --agh-solid-bg: #18181c;
   --agh-surface: rgba(0, 0, 0, 0.24);
   --agh-btn-bg: rgba(255, 255, 255, 0.06);
   --agh-input-bg: rgba(12, 12, 15, 0.72);
@@ -63,6 +67,8 @@
   --agh-brand-text: #ff959f;
   --agh-kv-left-bg: rgba(0, 0, 0, 0.20);
   --agh-kv-hline: rgba(255, 255, 255, 0.065);
+  --agh-kv-vline: rgba(255, 255, 255, 0.10);
+  --agh-surface-hover: rgba(255, 255, 255, 0.035);
   --agh-primary-bg: #9e1b24;
   --agh-primary-border: #cf2a36;
   --agh-primary-hover: #b9202b;
@@ -77,6 +83,7 @@
 
 .agh-root[data-skin="TUF"] {
   --agh-panel-bg: rgba(28, 28, 29, 0.94);
+  --agh-solid-bg: #1c1c1d;
   --agh-surface: rgba(0, 0, 0, 0.26);
   --agh-btn-bg: rgba(255, 255, 255, 0.06);
   --agh-input-bg: rgba(18, 18, 20, 0.74);
@@ -90,6 +97,8 @@
   --agh-brand-text: #ffbf64;
   --agh-kv-left-bg: rgba(0, 0, 0, 0.20);
   --agh-kv-hline: rgba(255, 255, 255, 0.065);
+  --agh-kv-vline: rgba(255, 255, 255, 0.10);
+  --agh-surface-hover: rgba(255, 255, 255, 0.035);
   --agh-primary-bg: #90600e;
   --agh-primary-border: #ff9e1b;
   --agh-primary-hover: #a87616;
@@ -105,6 +114,7 @@
 .agh-root[data-skin="TS"],
 .agh-root[data-skin="TX"] {
   --agh-panel-bg: rgba(11, 17, 20, 0.91);
+  --agh-solid-bg: #0b1114;
   --agh-surface: rgba(0, 0, 0, 0.32);
   --agh-btn-bg: rgba(255, 255, 255, 0.07);
   --agh-input-bg: rgba(10, 14, 18, 0.82);
@@ -121,6 +131,8 @@
   --agh-brand-text: #62e4d5;
   --agh-kv-left-bg: rgba(0, 0, 0, 0.22);
   --agh-kv-hline: rgba(46, 217, 195, 0.08);
+  --agh-kv-vline: rgba(46, 217, 195, 0.14);
+  --agh-surface-hover: rgba(46, 217, 195, 0.045);
   --agh-primary-bg: #158f80;
   --agh-primary-border: #2ed9c3;
   --agh-primary-hover: #1ba897;

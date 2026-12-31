@@ -401,6 +401,8 @@ def stage_payload(source, target, platform, config):
         elif not (entry.is_dir() or entry.is_file()):
             raise ValueError("unsupported payload entry: {}".format(entry.relative_to(target)))
 
+    # agh-probe UPX：1.3.7 曾有部分机型起不来，1.4.28-test 起应 Li 要求改 UPX 版真机验证
+
     module = config["module"]
     if not (target / "install.sh").is_file():
         raise ValueError("missing {}/install.sh".format(module))

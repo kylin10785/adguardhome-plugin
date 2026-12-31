@@ -1,0 +1,5 @@
+node_modules/
+.plugin-build*/
+__pycache__/
+/adguardhome.tar.gz
+/version

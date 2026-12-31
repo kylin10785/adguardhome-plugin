@@ -9,7 +9,7 @@ http:
   pprof:
     port: 6060
     enabled: false
-  address: 0.0.0.0:3000
+  address: 127.0.0.1:3000
   session_ttl: 30d
 users: []
 auth_attempts: 5
@@ -95,21 +95,21 @@ tls:
 querylog:
   dir_path: ""
   ignored: []
-  interval: 7d
+  interval: 24h
   size_memory: 1000
-  enabled: true
-  file_enabled: true
+  enabled: false
+  file_enabled: false
   ignored_enabled: false
 statistics:
   dir_path: ""
   ignored: []
-  interval: 7d
+  interval: 24h
   enabled: true
   ignored_enabled: false
 filters:
   - enabled: true
-    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
-    name: AdGuard DNS filter
+    url: https://small.oisd.nl/
+    name: OISD Small
     id: 1
   - enabled: false
     url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt
@@ -119,6 +119,10 @@ filters:
     url: https://anti-ad.net/easylist.txt
     name: anti-AD
     id: 1001
+  - enabled: true
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/AWAvenue-Ads-Rule.txt
+    name: AWAvenue
+    id: 1002
 whitelist_filters: []
 user_rules: []
 dhcp:
@@ -183,9 +187,9 @@ clients:
   persistent: []
 log:
   file: ""
-  max_age: 3
+  max_age: 1
   max_backups: 0
-  max_size: 100
+  max_size: 1
   compress: false
   enabled: true
   local_time: false
