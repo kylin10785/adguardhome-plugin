@@ -36,6 +36,6 @@
 - 出问题先点一键自检，把自检结果截图发出来方便定位。
 
 MD5（随发布版本更新）：
-- adguardhome_mtk_v1.4.19.tar.gz  MD5 cfecbb84d3a99276a1d4365af2a59cd4
-- adguardhome_hnd_arm64_v1.4.19.tar.gz  MD5 c5ef0108dca7a5f998ba4b1bc1374362
-- adguardhome_hnd_arm32_v1.4.19.tar.gz  MD5 9d31270b32ff7ed3fb3c6a2d92380bf0
+- adguardhome_mtk_v1.4.19.tar.gz  MD5 56ad5e4a45cb32a3af2467f836a8a6cc
+- adguardhome_hnd_arm64_v1.4.19.tar.gz  MD5 f32e7ae15b68e5c980aba6dcbcc94279
+- adguardhome_hnd_arm32_v1.4.19.tar.gz  MD5 75133c2fd16c8e2c4d5c89e938da38eb

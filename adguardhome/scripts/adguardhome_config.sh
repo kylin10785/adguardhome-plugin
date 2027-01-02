@@ -1101,15 +1101,24 @@ diag_path() {
 	esac
 	# dnsmasq servers-file 上游指向（接管时应被 no-resolv 覆盖，仅作参考）
 	local sf=""
-	[ -f /tmp/resolv.dnsmasq ] && sf=$(grep '^nameserver' /tmp/resolv.dnsmasq 2>/dev/null | head -n 3 | awk '{print $2}' | tr '\n' ' ')
+	if [ -f /tmp/resolv.dnsmasq ]; then
+		sf=$(grep '^server=' /tmp/resolv.dnsmasq 2>/dev/null | head -n 3 | sed 's/^server=//' | tr '\n' ' ')
+		[ -z "${sf}" ] && sf=$(grep '^nameserver' /tmp/resolv.dnsmasq 2>/dev/null | head -n 3 | awk '{print $2}' | tr '\n' ' ')
+	fi
 	if [ -n "${sf}" ]; then
 		echo "ℹ️ dnsmasq 上游（servers-file）：${sf}"
 	fi
 	# MC3/Mihomo 配置格式检查：nameserver 写井号会静默查 dnsmasq
 	local mc_found="" mc_bad="" mc_good="" d f
-	for d in /koolshare/mc3 /koolshare/merlinclash /koolshare/clash /jffs/merlinclash /koolshare/configs/merlinclash; do
+	for f in /koolshare/mc3/yaml_dns/*.yaml /koolshare/mc3/yaml_use/*.yaml /koolshare/mc3/yaml_basic/*.yaml; do
+		[ -f "${f}" ] || continue
+		mc_found=1
+		grep -q "127\.0\.0\.1#${DNS_PORT}" "${f}" 2>/dev/null && mc_bad="${f}"
+		grep -q "127\.0\.0\.1:${DNS_PORT}" "${f}" 2>/dev/null && mc_good="${f}"
+	done
+	for d in /koolshare/merlinclash /koolshare/clash /jffs/merlinclash /koolshare/configs/merlinclash; do
 		[ -d "${d}" ] || continue
-		for f in $(find "${d}" -maxdepth 3 -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.conf' \) 2>/dev/null | head -n 40); do
+		for f in $(find "${d}" -maxdepth 3 -type f -name '*.yaml' 2>/dev/null | head -n 40) $(find "${d}" -maxdepth 3 -type f -name '*.yml' 2>/dev/null | head -n 40) $(find "${d}" -maxdepth 3 -type f -name '*.conf' 2>/dev/null | head -n 40); do
 			mc_found=1
 			grep -q "127\.0\.0\.1#${DNS_PORT}" "${f}" 2>/dev/null && mc_bad="${f}"
 			grep -q "127\.0\.0\.1:${DNS_PORT}" "${f}" 2>/dev/null && mc_good="${f}"
@@ -1128,15 +1137,29 @@ diag_path() {
 	if [ "${AGH_DIRECT_BLOCKED}" = "1" ] && [ -x "${PROBE_PATH}" ]; then
 		local hex23453=$(printf '%04X' 23453)
 		if grep -q ":${hex23453} " /proc/net/udp 2>/dev/null || grep -q ":${hex23453} " /proc/net/udp6 2>/dev/null; then
-			local pm=$(${PROBE_PATH} 23453 doubleclick.net 2>/dev/null)
-			local rm=$(printf '%s' "${pm}" | tr ' ' '\n' | grep '^rcode=' | cut -d= -f2)
-			local ipm=$(printf '%s' "${pm}" | tr ' ' '\n' | grep '^addr=' | cut -d= -f2)
-			if [ -z "${pm}" ]; then
-				echo "⚠ 经 MC DNS(23453) 查询无应答，无法对比"
-			elif [ "${rm}" = "3" ] || [ "${ipm}" = "0.0.0.0" ]; then
-				echo "✓ 经 MC DNS 查询广告域名已被拦截，MC 路径已送到 AGH"
+			local pd=$(${PROBE_PATH} ${DNS_PORT} zzsync90210.hm.baidu.com 2>/dev/null)
+			local rd=$(printf '%s' "${pd}" | tr ' ' '\n' | grep '^rcode=' | cut -d= -f2)
+			local ipd=$(printf '%s' "${pd}" | tr ' ' '\n' | grep '^addr=' | cut -d= -f2)
+			if [ "${rd}" != "3" ] && [ "${ipd}" != "0.0.0.0" ]; then
+				echo "ℹ️ 对比域名直查 AGH 未被拦截，跳过 MC 对比"
 			else
-				echo "✗ 直查 AGH 被拦、经 MC DNS(23453) 返回真实地址：MC 查询没送到 AGH（查 nameserver 冒号格式/劫持）"
+				local pm=$(${PROBE_PATH} 23453 zzsync90210.hm.baidu.com 2>/dev/null)
+				local rm=$(printf '%s' "${pm}" | tr ' ' '\n' | grep '^rcode=' | cut -d= -f2)
+				local ipm=$(printf '%s' "${pm}" | tr ' ' '\n' | grep '^addr=' | cut -d= -f2)
+				case "${ipm}" in
+				198.18.*|198.19.*)
+					echo "ℹ️ 经 MC DNS 返回 Fake-IP（${ipm}），该域名未走真实 DNS，无法对比（不代表没送到 AGH）"
+					;;
+				*)
+					if [ -z "${pm}" ]; then
+						echo "⚠ 经 MC DNS(23453) 查询无应答，无法对比"
+					elif [ "${rm}" = "3" ] || [ "${ipm}" = "0.0.0.0" ]; then
+						echo "✓ 经 MC DNS 查询广告域名已被拦截，MC 路径已送到 AGH"
+					else
+						echo "✗ 直查 AGH 被拦、经 MC DNS(23453) 返回真实地址：MC 查询没送到 AGH（查 nameserver 冒号格式/劫持）"
+					fi
+					;;
+				esac
 			fi
 		else
 			echo "ℹ️ MC DNS 端口 23453 未监听（MC 未运行或端口不同，跳过对比）"
