@@ -1,21 +1,21 @@
 {
-  "version": "1.4.18",
-  "changelog": "1.4.18: 面板替代网页后台：核心裁掉前端/DHCP/查询日志/自动更新/QUIC/gonum 等，核心 7.77MB 降至约 3.4MB，闪存占用大幅下降；新增仪表盘（统计概览+域名/上游排行、被拦截一键放行）；工作模式三档（fancyss 串联自动设置热重载/接管全家/手动，首装自动检测）；首装不自动启动、取消向导自动生成默认配置，预置 OISD Small+anti-AD+秋风三规则；基本设置含上游测速、统计时长、规则更新间隔、端口设置；API 只绑 127.0.0.1；备份含插件设置兼容旧备份；修复开启/重启偶发失败、恢复卡住、删订阅残留文件等问题。注意：不支持 quic://、sdns:// 上游（改用 https:// DoH）；升级后旧统计清零重新计数。覆盖升级保留配置与设置。",
+  "version": "1.4.19",
+  "changelog": "1.4.19: 修复新固件（魔盒Air/BE88U等）无curl仪表盘不显示、设置空白（探针直连核心）；状态-403不误判、进程+DNS监听双确认、统计401/403自愈；手动提示分清MC冒号/dnsmasq井号；一键自检只读路径诊断；新增查看日志。覆盖升级保留配置。",
   "packages": {
     "mtk": {
-      "file": "adguardhome_mtk_v1.4.18.tar.gz",
-      "size": 3698248,
-      "sha256": "0721b697ceaaec516caf001c21248d642e2cdf24895eca406dab14fdbc09176d"
+      "file": "adguardhome_mtk_v1.4.19.tar.gz",
+      "size": 3706823,
+      "sha256": "e5ba9fee7e84a8a66fd014f9144d0c47eeed08e3cc7ad39f64798211ec728b54"
     },
     "hnd_arm64": {
-      "file": "adguardhome_hnd_arm64_v1.4.18.tar.gz",
-      "size": 3671347,
-      "sha256": "a84eed8ec56fed37d807fdcdb26072bb2a684918e80d5543666d8249d75023b9"
+      "file": "adguardhome_hnd_arm64_v1.4.19.tar.gz",
+      "size": 3679173,
+      "sha256": "96810cc7ed1f0fa8978e628f78bf4e34d27c109aaa4388791595e08a26e79213"
     },
     "hnd_arm32": {
-      "file": "adguardhome_hnd_arm32_v1.4.18.tar.gz",
-      "size": 3698330,
-      "sha256": "298bb24dd49a2f7ffc2bdbba0883f62ef95a0678c61399bfc4b978265f56ce21"
+      "file": "adguardhome_hnd_arm32_v1.4.19.tar.gz",
+      "size": 3706965,
+      "sha256": "42d2fd812177cd44d2377fe4b4c9d06143ef888a3203deb21b9898a4452093dc"
     }
   }
 }

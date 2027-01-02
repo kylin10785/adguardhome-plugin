@@ -67,6 +67,7 @@
       <div class="agh-herobtm">
         <button type="button" class="agh-btn" @click="showDetail = !showDetail">ⓘ 详细状态</button>
         <button type="button" class="agh-btn" :disabled="!enabled || checking" @click="runSelfcheck">◎ 一键自检</button>
+        <button type="button" class="agh-btn" @click="openLog">≣ 查看日志</button>
         <span class="agh-sp"></span>
         <span v-if="stats.todayBlocked !== null" class="agh-todayblock">今日拦截 <b>{{ fmtK(stats.todayBlocked) }}</b></span>
         <button type="button" class="agh-btn" :disabled="!enabled || busy" @click="save(2, 'restart')">↻ 重启插件</button>
@@ -79,7 +80,7 @@
       </div>
       <div v-if="checkLines.length" class="agh-check">
         <div v-for="(line, i) in checkLines" :key="i" class="agh-checkitem">
-          <span :class="line.ok ? 'agh-ok' : 'agh-bad'">{{ line.mark }}</span> {{ line.text }}
+          <span :class="line.cls">{{ line.mark }}</span> {{ line.text }}
         </div>
       </div>
     </div>
@@ -375,12 +376,12 @@
       <div class="agh-band"><span class="agh-band-title">使用说明</span><span class="agh-band-pill">核心无网页后台 · 设置都在本页</span></div>
       <div class="agh-doc">
         <p>1. 首次安装<em>不自动启动</em>：装完先到「基本设置」确认工作模式与端口（默认 DNS 5335、API 3000，可改），保存后再打开右上角开关。首次开启核心<em>自动生成默认配置</em>，不用走向导、不用记任何密码。核心已裁掉网页后台，所有设置都在本插件页：统计看「仪表盘」，规则在「过滤规则」，上游等 DNS 选项在「基本设置」。</p>
-        <p>2. 工作模式首装自动检测：装了 fancyss 且已开启，默认<em>fancyss 串联</em>（自动把 fancyss 中国 DNS 改指向本插件，热重载生效不断代理；切走/关闭/卸载自动恢复 fancyss 默认）；没装 fancyss 默认<em>接管全家</em>（全家设备自动走过滤，免逐台改 DNS）。也可以在基本设置改成<em>手动</em>，自己把 DNS 指向 127.0.0.1 加 DNS 端口（如 MC 的 nameserver）。三种模式只能选一种。</p>
+        <p>2. 工作模式首装自动检测：装了 fancyss 且已开启，默认<em>fancyss 串联</em>（自动把 fancyss 中国 DNS 改指向本插件，热重载生效不断代理；切走/关闭/卸载自动恢复 fancyss 默认）；没装 fancyss 默认<em>接管全家</em>（全家设备自动走过滤，免逐台改 DNS）。也可以在基本设置改成<em>手动</em>，自己把 DNS 指向本插件：MC/Mihomo 的 nameserver 写 <em>127.0.0.1:5335</em>（冒号，端口按你的 DNS 端口设置；写成 127.0.0.1#5335 井号是 dnsmasq 写法，MC 照抄会静默失效、拦截不涨）。三种模式只能选一种。</p>
         <p>3. 预置三条过滤规则：<em>OISD Small + anti-AD + 秋风 AWAvenue</em>，首次开启后自动下载，下载完自动生效（刚开启时规则页可能显示 0 条，等一会刷新）。「过滤规则」页可添加/删除订阅、改自定义规则；仪表盘被拦截榜单每行有<em>放行</em>按钮，误杀的域名点一下就加白名单。</p>
-        <p>4. 统计默认保留<em>24 小时</em>，基本设置可选 7 天/30 天（越长越占闪存）。仪表盘看查询量、拦截率与域名/上游排行；状态卡上的<em>一键自检</em>会真实发出 DNS 查询，验证解析与拦截是否真的在工作，四项全 ✓ 就是生效了。</p>
+        <p>4. 统计默认保留<em>24 小时</em>，基本设置可选 7 天/30 天（越长越占闪存）。仪表盘看查询量、拦截率与域名/上游排行；状态卡上的<em>一键自检</em>会真实发出 DNS 查询，验证解析与拦截，并诊断流量路径（模式是否有效、dnsmasq/fancyss/MC 是否真的把查询送到本插件、MC nameserver 冒号格式、劫持计数）；出现 ✗ 按提示改，截图发出来也能定位。</p>
         <p>5. 上游 DNS 默认阿里 + 腾讯 DoH，基本设置里可改，<em>测试上游</em>按钮可一键测速（未保存也能测）。端口改动保存后重启核心生效，端口不能是 53、两个不能相同。</p>
         <p>6. 「备份与恢复」可下载/恢复配置文件（AdGuardHome.yaml，含上游、规则与账号哈希，<em>请勿外传</em>）；恢复直接覆盖当前配置并重启。升级插件前建议先备份一份。插件升级点顶栏<em>版本号</em>在线一键更新（从 GitHub 下载并校验，覆盖升级保留配置与设置），或用新版离线包在软件中心覆盖安装。</p>
-        <p>7. 本插件<em>不记录查询日志</em>，不会越用越占空间。若无必要请勿把 API 端口暴露到外网。出问题先点<em>一键自检</em>，把自检结果截图发出来方便定位。</p>
+        <p>7. 本插件<em>不记录查询日志</em>，不会越用越占空间。若无必要请勿把 API 端口暴露到外网。出问题先点<em>一键自检</em>，或点状态卡<em>查看日志</em>把日志复制发出来，方便定位。</p>
         <p>AdGuard Home 是一款全网级别的广告与追踪拦截 DNS 服务器，为全家设备过滤广告、追踪与恶意域名。<a class="agh-link" href="https://github.com/AdguardTeam/AdGuardHome" target="_blank" rel="noopener">AdGuard Home 官方项目地址</a></p>
       </div>
     </div>
@@ -393,6 +394,20 @@
         <div class="agh-confirm-ft agh-op-ft">
           <span class="agh-op-status">{{ opStatusText }}</span><span class="agh-sp"></span>
           <button type="button" class="agh-btn agh-pri" :disabled="opRunning" @click="closeOpLog">{{ opBtnLabel }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 查看日志弹窗：插件操作日志 + 核心日志尾部，方便反馈问题不用 SSH -->
+    <div v-if="showLog" class="agh-mask">
+      <div class="agh-modal agh-log-modal">
+        <div class="agh-modal-hd"><span class="agh-op-ico">&gt;_</span><b>查看日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showLog = false">✕</button></div>
+        <div class="agh-modal-bd agh-op-log agh-viewlog"><pre ref="logPre">{{ logText }}</pre></div>
+        <div class="agh-confirm-ft agh-op-ft">
+          <span class="agh-op-status">操作日志与核心日志各最后 100 行</span><span class="agh-sp"></span>
+          <button type="button" class="agh-btn" :disabled="logLoading" @click="loadLog">{{ logLoading ? '刷新中...' : '刷新' }}</button>
+          <button type="button" class="agh-btn" :disabled="!logText" @click="copyLog">{{ logCopied ? '已复制' : '复制全部' }}</button>
+          <button type="button" class="agh-btn agh-pri" @click="showLog = false">关闭</button>
         </div>
       </div>
     </div>
@@ -413,6 +428,10 @@
       <div class="agh-modal">
         <div class="agh-modal-hd"><b>更新日志</b><span class="agh-sp"></span><button type="button" class="agh-gbtn" @click="showChangelog = false">✕</button></div>
         <div class="agh-modal-bd">
+          <p><b>v1.4.19</b>：修复新固件（如魔盒 Air GS7 Air、RT-BE88U）无 curl 时仪表盘不显示、DNS 设置空白、保存/重启失败（面板 API 改探针直连核心）；修复状态偶发误判未运行（软件中心 -403 不再采信，进程+DNS 监听双确认，统计接口 401/403 自愈）；手动模式提示分清 MC 冒号与 dnsmasq 井号写法；一键自检升级只读路径诊断（模式一致性、dnsmasq/fancyss 指向、MC 配置格式与劫持计数、经 MC DNS 对比、servers-file 上游）；新增查看日志弹窗。覆盖升级保留配置与设置。</p>
+          <p><b>v1.4.18-test3</b>：修复手动模式提示误导：MC/Mihomo 的 nameserver 必须写冒号 127.0.0.1:端口，井号是 dnsmasq 写法、MC 照抄会静默查 dnsmasq 导致拦截不涨（提示/说明/日志已分开写清）。一键自检升级为路径诊断：模式与环境一致性（选 fancyss 串联但无 fancyss 直接标红）、dnsmasq 转发/fancyss 指向、MC 配置井号格式检查、经 MC DNS 与直查 AGH 对比、MC 劫持计数与 DNAT 截胡提示、dnsmasq 上游指向；全部只读，读不到显示未检测到不误报。其余同 v1.4.18-test2。</p>
+          <p><b>v1.4.18-test2</b>：修复状态偶发误判「进程未运行」（软件中心接口偶发 -403 被前端采信）：无效状态自动重试并保留上次有效状态，详细状态不再显示裸错误码；后端状态判定改为进程+DNS 端口监听双确认；统计接口 401/403 自动重建统计账号自愈。其余同 v1.4.18-test。</p>
+          <p><b>v1.4.18-test</b>：修复博通梅林固件（如 RT-BE88U）无 curl 时统计读取失败、DNS 设置空白、保存/重启应用失败：面板 API 改由内置探针直连本机核心，不再依赖系统 curl（有 curl 时探针优先、curl 兜底）；base64 缺失时探针兜底；DoH 上游测速无 curl 时明确提示测不了，不再误报不通；在线更新仍需 curl，无 curl 时明确提示改用离线包。新增「查看日志」：状态卡按钮打开弹窗，显示插件操作日志与核心日志各最后 100 行，支持刷新/一键复制，反馈问题不用 SSH。其余同 v1.4.18。</p>
           <p><b>v1.4.18</b>：面板替代网页后台：核心裁掉前端/DHCP/查询日志/自动更新/QUIC/gonum 等，核心 7.77MB 降至约 3.4MB，闪存占用大幅下降；新增仪表盘（统计概览+域名/上游排行、被拦截一键放行）；工作模式三档（fancyss 串联自动设置热重载/接管全家/手动，首装自动检测）；首装不自动启动、取消向导自动生成默认配置，预置 OISD Small+anti-AD+秋风三规则；基本设置含上游测速、统计时长、规则更新间隔、端口设置；API 只绑 127.0.0.1；备份含插件设置兼容旧备份；修复开启/重启偶发失败、恢复卡住、删订阅残留文件等问题。注意：不支持 quic://、sdns:// 上游（改用 https:// DoH）；升级后旧统计清零重新计数。覆盖升级保留配置与设置。</p>
           <p><b>v1.4.17</b>：在线更新强制校验证书与 SHA-256，校验信息缺失直接中止；安装清理不再误删数据目录；去掉 dbus eval 注入风险。</p>
           <p><b>v1.4.16</b>：状态卡指标改名内存/闪存。</p>
@@ -517,6 +536,10 @@ export default {
       sys: { mem: '-', cpu: '-', uptime: '-', disk: '-', filters: '-', latency: '-', flash: '-', filterEpoch: 0 },
       showDetail: false,
       showChangelog: false,
+      showLog: false,
+      logText: '',
+      logLoading: false,
+      logCopied: false,
       showUpdate: false,
       updateChecking: false,
       updateInfo: null,
@@ -586,6 +609,7 @@ export default {
     running() { return this.enabled && this.statusText.indexOf('运行正常') !== -1 },
     statusDisplay() {
       if (!this.statusText) return '—'
+      if (/^-?\d+$/.test(this.statusText.trim())) return '状态读取异常，稍后自动重试'
       return this.statusText.replace(/[，,]\s*DNS端口[:：]\s*\d+[，,]\s*后台端口[:：]\s*\d+/, '').replace(/[，,]\s*DNS\s*\d+(?:\s*\/\s*API\s*\d+|[，,]\s*API\s*\d+)/, '')
     },
     stateText() {
@@ -616,7 +640,7 @@ export default {
     },
     modeDesc() {
       if (this.form.mode === 'fancyss') return '自动把 fancyss 中国 DNS 改指向 AdGuard Home，热重载生效；切走/关闭/卸载时恢复 fancyss 默认。需 fancyss 已开启'
-      if (this.form.mode === 'manual') return '什么都不动，自己把 DNS 指向 127.0.0.1#' + this.form.dnsPort + '（如 MC 改 nameserver）'
+      if (this.form.mode === 'manual') return '什么都不动，自己把 DNS 指向 AGH：MC/Mihomo 的 nameserver 写 127.0.0.1:' + this.form.dnsPort + '（冒号；井号 127.0.0.1#' + this.form.dnsPort + ' 是 dnsmasq 写法，MC 照抄静默失效）'
       return '开启后全家设备 DNS 自动经 AdGuard Home 过滤，不用逐台设置；用 fancyss/MC 串联的请改选串联或手动，避免打架'
     },
     upstreamTotal() { return this.topUpstreams.reduce((a, t) => a + t.count, 0) },
@@ -634,7 +658,7 @@ export default {
     pkgName() {
       return this.dbus.adguardhome_platform ? 'adguardhome_' + this.dbus.adguardhome_platform : 'adguardhome'
     },
-    pluginVersion() { return this.dbus.adguardhome_version || '1.4.18' },
+    pluginVersion() { return this.dbus.adguardhome_version || '1.4.19' },
     updateLatestText() {
       if (this.updateChecking) return '检查中...'
       if (!this.updateInfo) return '—'
@@ -744,12 +768,16 @@ export default {
       } catch (e) { /* 保持旧数据 */ }
     },
     async refreshStatus() {
-      try {
-        const r = await postAction(['status'])
-        if (r !== null && r !== undefined) this.statusText = String(r)
-      } catch (e) {
-        this.statusText = '获取运行状态失败'
+      // 软件中心 /_api/ 偶发返回 -403 等无效结果：重试一次，仍无效保留上次有效状态，不误判未运行
+      for (let i = 0; i < 2; i++) {
+        try {
+          const r = await postAction(['status'])
+          const s = r === null || r === undefined ? '' : String(r)
+          if (s.indexOf('AdGuard Home') !== -1) { this.statusText = s; return }
+        } catch (e) { /* 重试 */ }
+        if (i === 0) await new Promise((res) => setTimeout(res, 800))
       }
+      if (!this.statusText) this.statusText = '获取运行状态失败，稍后自动重试'
     },
     async refreshSysinfo() {
       try {
@@ -1067,6 +1095,53 @@ export default {
         this.allowing = ''
       }
     },
+    openLog() {
+      this.showLog = true
+      this.loadLog()
+    },
+    async loadLog() {
+      this.logLoading = true
+      this.logCopied = false
+      try {
+        const r = String(await postAction(['log_tail']) || '')
+        if (r.indexOf('ERROR') === 0) {
+          this.logText = r.replace(/^ERROR:\s*/, '')
+        } else {
+          try { this.logText = this.b64decodeUtf8(r.trim()) } catch (e) { this.logText = atob(r.trim()) }
+        }
+      } catch (e) {
+        this.logText = '日志读取失败，请重试'
+      } finally {
+        this.logLoading = false
+        this.$nextTick(() => {
+          const el = this.$refs.logPre
+          if (el) el.scrollTop = el.scrollHeight
+        })
+      }
+    },
+    async copyLog() {
+      const text = this.logText
+      let ok = false
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text)
+          ok = true
+        }
+      } catch (e) { /* 走兜底 */ }
+      if (!ok) {
+        // 局域网 http 页面没有 clipboard API：临时 textarea + execCommand 兜底
+        const ta = document.createElement('textarea')
+        ta.value = text
+        ta.style.position = 'fixed'
+        ta.style.opacity = '0'
+        document.body.appendChild(ta)
+        ta.select()
+        try { ok = document.execCommand('copy') } catch (e) { ok = false }
+        document.body.removeChild(ta)
+      }
+      this.logCopied = ok
+      if (!ok) await this.askAlert('复制失败，请长按/全选日志文本手动复制')
+    },
     async testUpstream() {
       const lines = this.dnsLines(this.dns.upstream)
       this.upstreamShow = true
@@ -1085,6 +1160,7 @@ export default {
           const p = (rows[i] || '').split('|')
           if (p[1] === 'ok') return { state: 'ok', addr: line, meta: (p[2] || '?') + ' ms' }
           if (p[1] === 'skip') return { state: 'skip', addr: line, meta: '不支持测试' }
+          if (p[1] === 'nocurl') return { state: 'skip', addr: line, meta: '本机无 curl，测不了 DoH' }
           return { state: 'bad', addr: line, meta: '不通' }
         })
       } catch (e) {
@@ -1240,7 +1316,7 @@ export default {
               .map((s) => ({
                 mark: s.charAt(0),
                 text: s.slice(1).trim(),
-                ok: s.charAt(0) === '✓'
+                cls: s.charAt(0) === '✓' ? 'agh-ok' : (s.charAt(0) === '✗' ? 'agh-bad' : 'agh-warn')
               }))
             return
           }
@@ -1509,6 +1585,7 @@ export default {
 .agh-check { line-height: 2; font-size: 12.5px; }
 .agh-ok { color: var(--agh-ok-text); font-weight: 700; }
 .agh-bad { color: var(--agh-block-text); font-weight: 700; }
+.agh-warn { color: var(--agh-warn-text, #f59e0b); font-weight: 700; }
 
 .agh-tabs { display: flex; gap: 36px; margin: 16px 16px 0; border-bottom: 1px solid var(--agh-border); padding: 0 4px; flex-wrap: wrap; }
 .agh-tab { padding: 8px 2px; color: var(--agh-text-2); cursor: pointer; font-size: 14.5px; position: relative; }
@@ -1597,6 +1674,10 @@ export default {
 .agh-modal-bd b { color: var(--agh-brand-text); }
 .agh-mask-top { z-index: 400; }
 .agh-modal-sm { width: 380px; }
+.agh-log-modal { width: 760px; }
+.agh-viewlog pre {
+  height: 46vh; font-family: var(--agh-mono); font-size: 11px; line-height: 1.6;
+}
 .agh-confirm-bd { padding: 18px 18px 6px; font-size: 13.5px; color: var(--agh-text); line-height: 1.7; }
 .agh-confirm-ft { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
 .agh-ver.is-upgrade {

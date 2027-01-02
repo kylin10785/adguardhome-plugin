@@ -15,7 +15,7 @@ function mockDbus() {
     adguardhome_web_port: '3000',
     adguardhome_reset_data: '0',
     adguardhome_reset_config: '0',
-    adguardhome_version: '1.4.18',
+    adguardhome_version: '1.4.19',
     adguardhome_stats_interval: '24h',
     adguardhome_update_latest: '1.4.19',
     adguardhome_binary: 'v1.0.3',
@@ -47,6 +47,7 @@ export async function postAction(params, fields) {
     if (params[0] === 'dns_info') return btoa(JSON.stringify({ upstream_dns: ['https://dns.alidns.com/dns-query', 'https://doh.pub/dns-query', 'tls://dns.example.com'], bootstrap_dns: ['223.5.5.5', '119.29.29.29'], fallback_dns: [], cache_optimistic: true, cache_size: 4194304, dnssec_enabled: false, disable_ipv6: false, blocking_mode: 'default' }))
     if (params[0] === 'backup') return btoa('http:\n  address: 0.0.0.0:3000\ndns:\n  port: 5335\n')
     if (params[0] === 'allow_domain') return 'ok'
+    if (params[0] === 'log_tail') return btoa('AdGuard Home plugin v1.4.19 (mock)\n\n===== op log (last 100 lines) =====\n[mock] started ok\n\n===== core log (last 100 lines) =====\n2026/12/31 23:30:00 [info] AdGuard Home is running\n')
     if (params[0] === 'upstream_test') return '0|ok|23;1|bad|0;2|skip|0'
     if (params[0] === 'check_update' || params[0] === 'do_update') return 'started'
     return 'ok'
@@ -86,7 +87,7 @@ export async function getTempText(path) {
         '✓ 真实 DNS 查询正常（www.baidu.com 有应答）\n' +
         '✓ 广告域名拦截生效（doubleclick.net 已被拦截）\nAGHCHECK_DONE\n'
     }
-    return '【2026年12月29日 09:11:28】: 串联模式：DNS 经 AdGuard Home（127.0.0.1#5335）过滤。\n' +
+    return '【2026年12月29日 09:11:28】: 手动模式：MC/Mihomo 的 nameserver 请写 127.0.0.1:5335（冒号）。\n' +
       '【2026年12月29日 09:11:27】: AdGuard Home 启动成功，pid：12834\nDD01N05S\n'
   }
   const r = await fetch(path, { cache: 'no-store' })

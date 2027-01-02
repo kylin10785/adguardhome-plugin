@@ -6,19 +6,19 @@
 - adguardhome_hnd_arm64_*.tar.gz —— 博通 64 位机型：RT-AX86U、GT-AX6000、RT-AX86U Pro、RT-AX88U、RT-AC86U、GT-AX11000、RT-BE88U 等
 - adguardhome_hnd_arm32_*.tar.gz —— 博通 32 位机型：RT-AX82U、RT-AX56U、RT-AX58U、TUF-AX3000/AX5400、GS-AX5400 等
 下错包安装时会自动报错拦截（核心跑不起来就不装），换另一个包重装即可，不会装坏。
-空间：本体约 8MB，规则+统计几 MB，建议 jffs 剩余 ≥30MB 再长期用。
+空间：本体约 7.2MB，规则+统计几 MB，建议 jffs 剩余 ≥30MB 再长期用。
 
 安装与首次开启：
 1. 软件中心 → 离线安装 → 上传对应机型的包。
 2. 首次安装不自动启动：打开插件页，先在「基本设置」确认工作模式与端口（默认 DNS 5335、API 3000，可改），保存后再打开右上角开关。
 3. 首次开启核心自动生成默认配置，不用走向导、不用记任何密码。核心已裁掉网页后台，所有设置都在插件页。
 4. 预置三条过滤规则：OISD Small + anti-AD + 秋风 AWAvenue，首次开启后自动下载，下载完自动生效（刚开启时规则页可能显示 0 条，等一会刷新）。
-5. 点状态卡「一键自检」，四项全 ✓ 就是全家生效了。
+5. 点状态卡「一键自检」，全 ✓ 就是生效了；有 ✗ 按提示改（自检会查模式、转发与 MC 格式/劫持）。
 
 工作模式（首装自动检测，基本设置可改）：
 - fancyss 串联：装了 fancyss 且已开启时默认此模式。插件自动把 fancyss 中国 DNS 改指向 AGH，热重载生效、代理不断；切走/关闭/卸载自动恢复 fancyss 默认中国 DNS，不会断网。
 - 接管全家：没装 fancyss 时默认此模式。全家设备自动走过滤，免逐台改 DNS、不用代理插件、不用 SSH。
-- 手动：什么都不动，自己把 DNS 指向 127.0.0.1 加 DNS 端口（如 MC 的 nameserver 改 127.0.0.1:5335，default-nameserver 和 proxy-server-nameserver 别动）。
+- 手动：什么都不动，自己把 DNS 指向 AGH。MC/Mihomo 的 nameserver 改 127.0.0.1:5335（冒号，default-nameserver 和 proxy-server-nameserver 别动）；写成 127.0.0.1#5335（井号，dnsmasq 写法）MC 不认，会静默查 dnsmasq、拦截不涨。
 三种模式只能选一种；覆盖升级保留已有模式与设置。
 
 日常使用：
@@ -36,6 +36,6 @@
 - 出问题先点一键自检，把自检结果截图发出来方便定位。
 
 MD5（随发布版本更新）：
-- adguardhome_mtk_v1.4.18.tar.gz  MD5 b18fb2ea199708d443bff7c20e06fc25
-- adguardhome_hnd_arm64_v1.4.18.tar.gz  MD5 401ac0694a0dba994af8a05831dd9e7f
-- adguardhome_hnd_arm32_v1.4.18.tar.gz  MD5 6f3432bbbfe816a05f0dde441fd2414e
+- adguardhome_mtk_v1.4.19.tar.gz  MD5 85f9a2f998d5333068aa056e7e9c6e31
+- adguardhome_hnd_arm64_v1.4.19.tar.gz  MD5 d35ac71bf98bcfa4b1536bf9864d4e81
+- adguardhome_hnd_arm32_v1.4.19.tar.gz  MD5 2e6a84517da60d218afc436547452797

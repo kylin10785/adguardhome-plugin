@@ -240,7 +240,7 @@ fancyss_pointing_agh(){
 	local smrt=$(dbus get ss_basic_smrt_chn_dns 2>/dev/null)
 	local json=""
 	case "${smrt}" in
-	j1:*) json=$(printf '%s' "${smrt#j1:}" | base64 -d 2>/dev/null) ;;
+	j1:*) json=$(b64_decode "${smrt#j1:}") ;;
 	esac
 	case "${json}" in
 	*'"addr":"127.0.0.1"'*'"port":'"${DNS_PORT}"*) ;;
@@ -267,7 +267,7 @@ apply_fancyss(){
 		return 0
 	fi
 	local json="{\"version\":1,\"items\":[{\"id\":\"custom_udp_127.0.0.1_${DNS_PORT}\",\"proto\":\"udp\",\"provider\":\"AdGuard Home\",\"description\":\"插件串联\",\"kind\":\"custom\",\"addr\":\"127.0.0.1\",\"port\":${DNS_PORT},\"isp\":0,\"net\":\"ipv4\"}]}"
-	dbus set ss_basic_smrt_chn_dns="j1:$(printf '%s' "${json}" | base64 | tr -d '\n')"
+	dbus set ss_basic_smrt_chn_dns="j1:$(b64_encode "${json}")"
 	dbus set ss_basic_chng_china_dns_1_chk="1"
 	dbus set ss_basic_chng_china_net_1_typ="udp"
 	dbus set ss_basic_chng_china_udp_1_opt="99"
@@ -288,7 +288,7 @@ fancyss_pointing_current(){
 	local smrt=$(dbus get ss_basic_smrt_chn_dns 2>/dev/null)
 	local json=""
 	case "${smrt}" in
-	j1:*) json=$(printf '%s' "${smrt#j1:}" | base64 -d 2>/dev/null) ;;
+	j1:*) json=$(b64_decode "${smrt#j1:}") ;;
 	esac
 	printf '%s' "${json}" | grep -q '"addr":"127.0.0.1"' || return 1
 	printf '%s' "${json}" | grep -q "\"port\":${DNS_PORT}[,}]"
@@ -343,7 +343,8 @@ apply_mode(){
 	*)
 		apply_takeover off
 		restore_fancyss
-		echo_date "手动模式：请自行指向 127.0.0.1#${DNS_PORT}。"
+		echo_date "手动模式：MC/Mihomo 的 nameserver 请写 127.0.0.1:${DNS_PORT}（冒号）。"
+		echo_date "注意：127.0.0.1#${DNS_PORT}（井号）是 dnsmasq 写法，MC 照抄会静默失效。"
 		;;
 	esac
 }
@@ -408,62 +409,102 @@ ensure_stats_account(){
 }
 
 b64_encode(){
-	if command -v base64 >/dev/null 2>&1; then
+	if which base64 >/dev/null 2>&1; then
 		printf '%s' "$1" | base64 2>/dev/null | tr -d '\n'
-	else
+	elif which openssl >/dev/null 2>&1; then
 		printf '%s' "$1" | openssl enc -base64 -A 2>/dev/null
+	elif [ -x "${PROBE_PATH}" ]; then
+		printf '%s' "$1" | ${PROBE_PATH} b64 2>/dev/null | tr -d '\n'
 	fi
 }
 
-# $1=GET/POST $2=路径 $3=JSON(POST) $4=超时秒；凭据走 curl 配置 stdin，不进进程列表
-agh_api(){
-	get_ports
-	[ -s "${STATS_CRED}" ] || return 1
-	local dl=""
-	if command -v curl >/dev/null 2>&1; then dl="curl"
-	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
-	else return 1; fi
-	local auth=$(b64_encode "${STATS_USER}:$(cat ${STATS_CRED})")
-	[ -n "${auth}" ] || return 1
-	if [ "$1" == "POST" ]; then
-		printf 'header = "Authorization: Basic %s"\n' "${auth}" | ${dl} -fsS --max-time "${4:-10}" -K - \
-			-H "Content-Type: application/json" --data "$3" "http://127.0.0.1:${WEB_PORT}$2" 2>/dev/null
-	else
-		printf 'header = "Authorization: Basic %s"\n' "${auth}" | ${dl} -fsS --max-time "${4:-5}" -K - \
-			"http://127.0.0.1:${WEB_PORT}$2" 2>/dev/null
+# stdin 原文 -> 单行 base64（备份/日志等大文本用）
+b64_encode_stream(){
+	if which base64 >/dev/null 2>&1; then
+		base64 2>/dev/null | tr -d '\n'
+	elif which openssl >/dev/null 2>&1; then
+		openssl enc -base64 -A 2>/dev/null
+	elif [ -x "${PROBE_PATH}" ]; then
+		${PROBE_PATH} b64 2>/dev/null | tr -d '\n'
 	fi
 }
-
 
 b64_decode(){
 	if [ -n "$1" ]; then
-		local out=$(printf '%s' "$1" | base64 -d 2>/dev/null)
-		[ -z "${out}" ] && out=$(printf '%s' "$1" | openssl enc -base64 -d -A 2>/dev/null)
+		local out=""
+		if which base64 >/dev/null 2>&1; then
+			out=$(printf '%s' "$1" | base64 -d 2>/dev/null)
+		fi
+		if [ -z "${out}" ] && which openssl >/dev/null 2>&1; then
+			out=$(printf '%s' "$1" | openssl enc -base64 -d -A 2>/dev/null)
+		fi
+		if [ -z "${out}" ] && [ -x "${PROBE_PATH}" ]; then
+			out=$(printf '%s' "$1" | ${PROBE_PATH} b64d 2>/dev/null)
+		fi
 		printf '%s' "${out}"
 	fi
 }
 
-# 同 agh_api，但不吞 HTTP 错误：正文输出到 stdout，状态码写 /tmp/agh_http_code
-agh_api2(){
+# 本机 API 请求：优先探针 agh-probe http（博通梅林固件无 curl 也能用），
+# 探针缺失时回落 curl。凭据走 stdin，不进进程列表。
+# $1=GET/POST $2=路径 $3=JSON(POST) $4=超时秒
+# stdout: 第一行 HTTP 状态码，其余响应体；拿到响应返回 0，网络失败返回 1
+agh_http(){
 	get_ports
 	[ -s "${STATS_CRED}" ] || return 1
+	local timeout="${4:-10}"
+	if [ -x "${PROBE_PATH}" ]; then
+		{ printf '%s:%s\n' "${STATS_USER}" "$(cat ${STATS_CRED})"; printf '%s' "$3"; } | \
+			${PROBE_PATH} http ${WEB_PORT} "$1" "$2" "${timeout}" 2>/dev/null
+		return $?
+	fi
 	local dl=""
-	if command -v curl >/dev/null 2>&1; then dl="curl"
+	if which curl >/dev/null 2>&1; then dl="curl"
 	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
 	else return 1; fi
 	local auth=$(b64_encode "${STATS_USER}:$(cat ${STATS_CRED})")
 	[ -n "${auth}" ] || return 1
 	local resp=""
 	if [ "$1" == "POST" ]; then
-		resp=$(printf 'header = "Authorization: Basic %s"\n' "${auth}" | ${dl} -sS --max-time "${4:-30}" -K - \
+		resp=$(printf 'header = "Authorization: Basic %s"\n' "${auth}" | ${dl} -sS --max-time "${timeout}" -K - \
 			-H "Content-Type: application/json" --data "$3" -w '\n%{http_code}' "http://127.0.0.1:${WEB_PORT}$2" 2>/dev/null)
 	else
-		resp=$(printf 'header = "Authorization: Basic %s"\n' "${auth}" | ${dl} -sS --max-time "${4:-10}" -K - \
+		resp=$(printf 'header = "Authorization: Basic %s"\n' "${auth}" | ${dl} -sS --max-time "${timeout}" -K - \
 			-w '\n%{http_code}' "http://127.0.0.1:${WEB_PORT}$2" 2>/dev/null)
 	fi
 	[ -z "${resp}" ] && return 1
-	printf '%s' "${resp}" | tail -n1 > /tmp/agh_http_code
+	printf '%s\n' "$(printf '%s' "${resp}" | tail -n1)"
 	printf '%s' "${resp}" | sed '$d'
+}
+
+# 同 curl -f 语义：2xx/3xx 输出响应体并返回 0，其余返回 1 不输出
+agh_api(){
+	local timeout="$4"
+	if [ -z "${timeout}" ]; then
+		if [ "$1" == "POST" ]; then timeout=10; else timeout=5; fi
+	fi
+	local resp
+	resp=$(agh_http "$1" "$2" "$3" "${timeout}") || return 1
+	[ -z "${resp}" ] && return 1
+	local code=$(printf '%s' "${resp}" | head -n1)
+	case "${code}" in
+	2*|3*) printf '%s' "${resp}" | sed '1d' ;;
+	*) return 1 ;;
+	esac
+}
+
+# 同 agh_api，但不吞 HTTP 错误：正文输出到 stdout，状态码写 /tmp/agh_http_code
+agh_api2(){
+	local timeout="$4"
+	if [ -z "${timeout}" ]; then
+		if [ "$1" == "POST" ]; then timeout=30; else timeout=10; fi
+	fi
+	: > /tmp/agh_http_code 2>/dev/null
+	local resp
+	resp=$(agh_http "$1" "$2" "$3" "${timeout}") || return 1
+	[ -z "${resp}" ] && return 1
+	printf '%s' "$(printf '%s' "${resp}" | head -n1)" > /tmp/agh_http_code
+	printf '%s' "${resp}" | sed '1d'
 }
 
 # 从 stats JSON 里抽 top 数组前 5 条，输出 key<TAB>value（key 已反转义 \" 与 \\）
@@ -577,13 +618,15 @@ stats_info(){
 		return
 	fi
 	local json=$(agh_api2 GET /control/stats "" 5)
-	if [ "$(cat /tmp/agh_http_code 2>/dev/null)" == "401" ]; then
+	case "$(cat /tmp/agh_http_code 2>/dev/null)" in
+	401|403)
 		# 统计账号密码对不上（恢复/手改配置）：重建账号，重启核心使新密码生效后重试一次
 		ensure_stats_account force
 		close_agh_process
 		start_agh_process >/dev/null 2>&1
 		json=$(agh_api2 GET /control/stats "" 5)
-	fi
+		;;
+	esac
 	if [ -z "${json}" ] || [ "$(cat /tmp/agh_http_code 2>/dev/null)" != "200" ]; then
 		http_response "ERROR: 统计读取失败，请重启插件后再看"
 		return
@@ -739,7 +782,7 @@ upstream_test(){
 	local text=$(b64_decode "${adguardhome_payload_b64}")
 	dbus remove adguardhome_payload_b64 >/dev/null 2>&1
 	local dl=""
-	if command -v curl >/dev/null 2>&1; then dl="curl"
+	if which curl >/dev/null 2>&1; then dl="curl"
 	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"; fi
 	local ca=""
 	if [ -f /etc/ssl/certs/ca-certificates.crt ]; then ca="--cacert /etc/ssl/certs/ca-certificates.crt"
@@ -760,7 +803,10 @@ upstream_test(){
 		res="fail"; ms=0
 		case "${srv}" in
 		https://*)
-			if [ -n "${dl}" ]; then
+			if [ -z "${dl}" ]; then
+				# 本机无 curl 测不了 DoH（探针无 TLS），明确标注而非误报不通
+				res="nocurl"
+			elif [ -n "${dl}" ]; then
 				sep='?'
 				case "${srv}" in *'?'*) sep='&' ;; esac
 				cr=$(${dl} -s -o /dev/null --max-time 5 --connect-timeout 5 ${ca} -H 'accept: application/dns-message' -w '%{http_code} %{time_total}' "${srv}${sep}dns=AAABAAABAAAAAAAAA3d3dwViYWlkdQNjb20AAAEAAQ" 2>/dev/null)
@@ -927,11 +973,13 @@ detect_running_status(){
 }
 
 check_status(){
-	local AGH_PID=$(pidof ${BIN_NAME})
+	local AGH_PID=$(pidof ${BIN_NAME} | awk '{print $1}')
 	get_ports
 	if [ "${adguardhome_enable}" == "1" ]; then
-		if [ -n "${AGH_PID}" ]; then
+		if [ -n "${AGH_PID}" ] && port_in_use udp ${DNS_PORT}; then
 			local ret="AdGuard Home 进程运行正常！（PID：${AGH_PID}，DNS ${DNS_PORT} / API ${WEB_PORT}）"
+		elif [ -n "${AGH_PID}" ]; then
+			local ret="AdGuard Home 进程运行中，但 DNS 端口 ${DNS_PORT} 未监听！"
 		else
 			local ret="AdGuard Home 进程未运行！"
 		fi
@@ -1004,7 +1052,7 @@ sys_info(){
 	get_ports
 	if [ -x "${PROBE_PATH}" ]; then
 		local probe_cmd="${PROBE_PATH} ${DNS_PORT} www.baidu.com"
-		command -v timeout >/dev/null 2>&1 && probe_cmd="timeout 2 ${probe_cmd}"
+		which timeout >/dev/null 2>&1 && probe_cmd="timeout 2 ${probe_cmd}"
 		local t1=$(awk '{print $1}' /proc/uptime)
 		if ${probe_cmd} >/dev/null 2>&1; then
 			local t2=$(awk '{print $1}' /proc/uptime)
@@ -1022,6 +1070,100 @@ dns_probe(){
 	rm -f ${out}
 }
 
+# ---- 一键诊断（只读）：流量路径哪环断了 ----
+# 全部只读：不改配置、不重启服务。读不到的信息显示未检测到，不误报。
+diag_path() {
+	get_ports
+	local mode=$(get_mode)
+	# 模式与环境一致性
+	case "${mode}" in
+	fancyss)
+		if [ ! -x "${FSS_CONFIG_SH}" ]; then
+			echo "✗ 模式无效：选了 fancyss 串联，但系统未检测到 fancyss，串联不会生效（请改接管全家或手动）"
+		elif [ "$(dbus get ss_basic_enable 2>/dev/null)" != "1" ]; then
+			echo "⚠ 模式为 fancyss 串联，但 fancyss 未开启，串联暂未生效"
+		elif fancyss_pointing_agh; then
+			echo "✓ fancyss 中国 DNS 已指向 AGH（127.0.0.1:${DNS_PORT}）"
+		else
+			echo "✗ fancyss 中国 DNS 未指向 AGH（应为 127.0.0.1:${DNS_PORT}，中国DNS-2/3 需取消勾选）"
+		fi
+		;;
+	takeover)
+		if [ -f "${DNSMASQ_ADD}" ] && grep -q "^server=127.0.0.1#${DNS_PORT}$" "${DNSMASQ_ADD}" 2>/dev/null; then
+			echo "✓ dnsmasq 已转发至 AGH（server=127.0.0.1#${DNS_PORT}）"
+		else
+			echo "✗ 接管未生效：dnsmasq 转发配置缺失（应有 server=127.0.0.1#${DNS_PORT}）"
+		fi
+		;;
+	manual)
+		echo "ℹ️ 手动模式：插件不改 DNS，需自行指向 AGH（MC nameserver 写 127.0.0.1:${DNS_PORT} 冒号）"
+		;;
+	esac
+	# dnsmasq servers-file 上游指向（接管时应被 no-resolv 覆盖，仅作参考）
+	local sf=""
+	[ -f /tmp/resolv.dnsmasq ] && sf=$(grep '^nameserver' /tmp/resolv.dnsmasq 2>/dev/null | head -n 3 | awk '{print $2}' | tr '\n' ' ')
+	if [ -n "${sf}" ]; then
+		echo "ℹ️ dnsmasq 上游（servers-file）：${sf}"
+	fi
+	# MC3/Mihomo 配置格式检查：nameserver 写井号会静默查 dnsmasq
+	local mc_found="" mc_bad="" mc_good="" d f
+	for d in /koolshare/mc3 /koolshare/merlinclash /koolshare/clash /jffs/merlinclash /koolshare/configs/merlinclash; do
+		[ -d "${d}" ] || continue
+		for f in $(find "${d}" -maxdepth 3 -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.conf' \) 2>/dev/null | head -n 40); do
+			mc_found=1
+			grep -q "127\.0\.0\.1#${DNS_PORT}" "${f}" 2>/dev/null && mc_bad="${f}"
+			grep -q "127\.0\.0\.1:${DNS_PORT}" "${f}" 2>/dev/null && mc_good="${f}"
+		done
+	done
+	if [ -n "${mc_bad}" ]; then
+		echo "✗ MC 配置写了 127.0.0.1#${DNS_PORT}（井号）：Mihomo 不认此格式会静默查 dnsmasq，请改冒号 127.0.0.1:${DNS_PORT}"
+	elif [ -n "${mc_good}" ]; then
+		echo "✓ MC 配置已指向 AGH（127.0.0.1:${DNS_PORT} 冒号格式正确）"
+	elif [ -n "${mc_found}" ]; then
+		echo "⚠ 检测到 MC 配置，但未找到指向 AGH 的 nameserver（应为 127.0.0.1:${DNS_PORT}）"
+	else
+		echo "ℹ️ 未检测到 MC3/Mihomo 配置（跳过格式检查）"
+	fi
+	# 经 MC3 DNS(23453) 与直查 AGH 对比：直查先确认被拦，再比
+	if [ "${AGH_DIRECT_BLOCKED}" = "1" ] && [ -x "${PROBE_PATH}" ]; then
+		local hex23453=$(printf '%04X' 23453)
+		if grep -q ":${hex23453} " /proc/net/udp 2>/dev/null || grep -q ":${hex23453} " /proc/net/udp6 2>/dev/null; then
+			local pm=$(${PROBE_PATH} 23453 doubleclick.net 2>/dev/null)
+			local rm=$(printf '%s' "${pm}" | tr ' ' '\n' | grep '^rcode=' | cut -d= -f2)
+			local ipm=$(printf '%s' "${pm}" | tr ' ' '\n' | grep '^addr=' | cut -d= -f2)
+			if [ -z "${pm}" ]; then
+				echo "⚠ 经 MC DNS(23453) 查询无应答，无法对比"
+			elif [ "${rm}" = "3" ] || [ "${ipm}" = "0.0.0.0" ]; then
+				echo "✓ 经 MC DNS 查询广告域名已被拦截，MC 路径已送到 AGH"
+			else
+				echo "✗ 直查 AGH 被拦、经 MC DNS(23453) 返回真实地址：MC 查询没送到 AGH（查 nameserver 冒号格式/劫持）"
+			fi
+		else
+			echo "ℹ️ MC DNS 端口 23453 未监听（MC 未运行或端口不同，跳过对比）"
+		fi
+	fi
+	# MC 劫持计数器：链入口有包但 REDIRECT 为 0 = 劫持未命中
+	if which iptables >/dev/null 2>&1; then
+		local nat=$(iptables -t nat -L PREROUTING -n -v -x 2>/dev/null)
+		if printf '%s' "${nat}" | grep -q 'mc3_DNS'; then
+			local entry=$(printf '%s' "${nat}" | awk '$3=="mc3_DNS"{s+=$1} END{print s+0}')
+			local redir=$(iptables -t nat -L mc3_DNS -n -v -x 2>/dev/null | awk '$3=="REDIRECT"{s+=$1} END{print s+0}')
+			local dnat_first=$(printf '%s' "${nat}" | awk 'NR>2 && $3!=""{print $3; exit}')
+			if [ "${redir}" -gt 0 ] 2>/dev/null; then
+				echo "✓ MC DNS 劫持已命中（REDIRECT 计数 ${redir}）"
+			elif [ "${entry}" -gt 0 ] 2>/dev/null; then
+				if [ "${dnat_first}" = "mc3_ipsec_dns" ]; then
+					echo "✗ MC 劫持未命中：PREROUTING 首条 mc3_ipsec_dns 先 DNAT 截胡，mc3_DNS REDIRECT 计数为 0"
+				else
+					echo "⚠ MC 劫持未命中：mc3_DNS 入口有包（${entry}）但 REDIRECT 计数为 0（刚重启计数清零属正常，用一会再测）"
+				fi
+			else
+				echo "ℹ️ MC 劫持计数为 0（刚启动或暂无设备查询，用一会再测）"
+			fi
+		fi
+	fi
+}
+
 self_check(){
 	true > /tmp/upload/agh_selfcheck.txt
 	sh /koolshare/scripts/adguardhome_config.sh __selfcheck_run >>/tmp/upload/agh_selfcheck.txt 2>&1 </dev/null 9>&- &
@@ -1030,6 +1172,7 @@ self_check(){
 
 self_check_run(){
 	get_ports
+	AGH_DIRECT_BLOCKED=0
 	local AGH_PID=$(get_pid)
 	if [ -n "${AGH_PID}" ]; then
 		echo "✓ 进程运行中（PID：${AGH_PID}）"
@@ -1056,15 +1199,17 @@ self_check_run(){
 			local r2=$(printf '%s' "${p2}" | tr ' ' '\n' | grep '^rcode=' | cut -d= -f2)
 			local ip2=$(printf '%s' "${p2}" | tr ' ' '\n' | grep '^addr=' | cut -d= -f2)
 			if [ -n "${p2}" ] && [ "${r2}" == "3" ]; then
+				AGH_DIRECT_BLOCKED=1
 				echo "✓ 广告域名拦截生效（doubleclick.net 返回 NXDOMAIN）"
 			elif [ -n "${p2}" ] && [ -n "${a2}" ] && [ "${a2}" != "0" ] && [ "${ip2}" == "0.0.0.0" ]; then
+				AGH_DIRECT_BLOCKED=1
 				echo "✓ 广告域名拦截生效（doubleclick.net 已被拦截）"
 			elif [ -z "${p2}" ]; then
 				echo "✗ 广告域名测试无应答"
 			else
 				echo "✗ 广告域名未被拦截（doubleclick.net 返回了真实地址）"
 			fi
-		elif command -v nc >/dev/null 2>&1; then
+		elif which nc >/dev/null 2>&1; then
 			local resp=$(dns_probe '\x00\x01\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x03www\x05baidu\x03com\x00\x00\x01\x00\x01')
 			local anc=$(printf '%s' "${resp}" | cut -c13-16)
 			if [ -n "${resp}" ] && [ "${anc}" != "0000" ]; then
@@ -1077,8 +1222,10 @@ self_check_run(){
 			local rcode2=$(printf '%s' "${resp2}" | cut -c8)
 			local last8=$(printf '%s' "${resp2}" | sed 's/.*\(........\)$/\1/')
 			if [ -n "${resp2}" ] && [ "${rcode2}" == "3" ]; then
+				AGH_DIRECT_BLOCKED=1
 				echo "✓ 广告域名拦截生效（doubleclick.net 返回 NXDOMAIN）"
 			elif [ -n "${resp2}" ] && [ "${anc2}" != "0000" ] && [ "${last8}" == "00000000" ]; then
+				AGH_DIRECT_BLOCKED=1
 				echo "✓ 广告域名拦截生效（doubleclick.net 已被拦截）"
 			elif [ -z "${resp2}" ]; then
 				echo "✗ 广告域名测试无应答"
@@ -1089,7 +1236,35 @@ self_check_run(){
 			echo "✗ 缺少查询工具，无法实测"
 		fi
 	fi
+	diag_path
 	echo "AGHCHECK_DONE"
+}
+
+# 查看日志：插件操作日志 + 核心日志各最后 100 行，base64 单行返回前端弹窗
+# （群友反馈问题不用 SSH；核心日志在 /tmp/upload/adguardhome_core.txt）
+log_tail(){
+	local out=$({
+		echo "AdGuard Home 插件 v$(dbus get adguardhome_version 2>/dev/null)（平台 $(dbus get adguardhome_platform 2>/dev/null)）"
+		echo
+		echo "===== 插件操作日志（最后 100 行）====="
+		if [ -s "${LOG_FILE}" ]; then
+			tail -n 100 "${LOG_FILE}" | grep -v '^DD01N05S$'
+		else
+			echo "（暂无操作日志）"
+		fi
+		echo
+		echo "===== AdGuard Home 核心日志（最后 100 行）====="
+		if [ -s "${CORE_LOG}" ]; then
+			tail -n 100 "${CORE_LOG}"
+		else
+			echo "（暂无核心日志，核心可能还没启动过）"
+		fi
+	} | head -c 60000 | b64_encode_stream)
+	if [ -n "${out}" ]; then
+		http_response "${out}"
+	else
+		http_response "ERROR: 日志读取失败"
+	fi
 }
 
 backup_config(){
@@ -1100,7 +1275,7 @@ backup_config(){
 		local _m=$(dbus get adguardhome_mode) _w=$(dbus get adguardhome_watchdog)
 		local _dp=$(dbus get adguardhome_dns_port) _wp=$(dbus get adguardhome_web_port)
 		local _si=$(dbus get adguardhome_stats_interval) _fi=$(dbus get adguardhome_filter_interval)
-		http_response "$({ cat ${CONF_FILE}; echo "# agh-plugin-settings: mode=${_m} watchdog=${_w} dns_port=${_dp} web_port=${_wp} stats_interval=${_si} filter_interval=${_fi}"; } | base64 | tr -d '\n')"
+		http_response "$({ cat ${CONF_FILE}; echo "# agh-plugin-settings: mode=${_m} watchdog=${_w} dns_port=${_dp} web_port=${_wp} stats_interval=${_si} filter_interval=${_fi}"; } | b64_encode_stream)"
 	else
 		http_response "ERROR: 尚无配置文件，请先开启插件完成自动初始化"
 	fi
@@ -1134,7 +1309,7 @@ restore_apply_run(){
 		if [ ! -s /tmp/agh_restore.b64 ]; then
 			echo_date "恢复失败：没有收到上传内容！"
 		else
-			if command -v base64 >/dev/null 2>&1; then
+			if which base64 >/dev/null 2>&1; then
 				base64 -d /tmp/agh_restore.b64 > /tmp/agh_restore.yaml 2>/dev/null
 			else
 				openssl enc -base64 -d -A -in /tmp/agh_restore.b64 -out /tmp/agh_restore.yaml 2>/dev/null
@@ -1395,11 +1570,11 @@ fetch_url(){
 	branch=$(echo "${rest}" | cut -d/ -f3)
 	path=$(echo "${rest}" | cut -d/ -f4-)
 	local dl=""
-	if command -v curl >/dev/null 2>&1; then dl="curl"
+	if which curl >/dev/null 2>&1; then dl="curl"
 	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
 	else
 		# busybox wget 证书校验不可靠，索引是信任根：无 curl 直接提示离线包，不走 wget
-		echo_date "无 curl，无法在线下载，请用离线包更新。"
+		echo_date "本机固件无 curl，在线更新不可用，请用离线包在软件中心覆盖安装。"
 		return 1
 	fi
 	echo_date "下载工具：${dl}"
@@ -1479,7 +1654,7 @@ fetch_index(){
 	# 索引优先走 api.github.com（无 CDN 缓存，实测 raw/jsdelivr 边缘缓存会给旧索引），
 	# 失败只回落到 GitHub raw（代理/直连），绝不走第三方镜像
 	local dl=""
-	if command -v curl >/dev/null 2>&1; then dl="curl"
+	if which curl >/dev/null 2>&1; then dl="curl"
 	elif [ -x /koolshare/bin/curl-fancyss ]; then dl="/koolshare/bin/curl-fancyss"
 	fi
 	if [ -n "${dl}" ]; then
@@ -1507,6 +1682,11 @@ check_update_run(){
 	mkdir -p /tmp/upload
 	local cur=$(dbus get adguardhome_version)
 	[ -z "${cur}" ] && cur="0.0.0"
+	if ! which curl >/dev/null 2>&1 && [ ! -x /koolshare/bin/curl-fancyss ]; then
+		printf '{"ok":false,"current":"%s","latest":"","has_update":false,"changelog":"","file":"","size":0,"error":"本机固件无 curl，在线更新不可用，请用离线包在软件中心覆盖安装"}\n' "${cur}" > ${UPDATE_JSON}
+		echo_date "本机固件无 curl，在线更新不可用，请用离线包在软件中心覆盖安装。"
+		return 1
+	fi
 	if ! fetch_index; then
 		printf '{"ok":false,"current":"%s","latest":"","has_update":false,"changelog":"","file":"","size":0,"error":"无法获取更新信息，请检查路由器网络后重试"}\n' "${cur}" > ${UPDATE_JSON}
 		return 1
@@ -1596,9 +1776,9 @@ do_update_run(){
 		update_fail "安装包大小校验失败（应为 ${size} 字节，实际 ${actual_size} 字节），已中止。"
 	fi
 	local actual_sha=""
-	if command -v sha256sum >/dev/null 2>&1; then
+	if which sha256sum >/dev/null 2>&1; then
 		actual_sha=$(sha256sum ${UPDATE_PKG_TMP} | awk '{print $1}')
-	elif command -v openssl >/dev/null 2>&1; then
+	elif which openssl >/dev/null 2>&1; then
 		actual_sha=$(openssl dgst -sha256 ${UPDATE_PKG_TMP} | awk '{print $NF}')
 	fi
 	if [ -z "${actual_sha}" ]; then
@@ -1742,6 +1922,9 @@ selfcheck)
 	;;
 backup)
 	backup_config
+	;;
+log_tail)
+	log_tail
 	;;
 restore_begin)
 	restore_begin
