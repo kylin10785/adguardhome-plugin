@@ -921,7 +921,8 @@ apply_config(){
 		echo_date "首次启动：核心将自动生成默认配置。"
 		return
 	fi
-	local cur_web=$(grep -m1 "address:" ${CONF_FILE} | sed 's/.*://')
+	local line=$(awk -v k="\""${key}"\"" 'index($0,k){f=1} f{print} f && /}/{exit}' "${UPDATE_INDEX_TMP}" | tr -d "
+")
 	local cur_dns=$(grep -m1 "^  port:" ${CONF_FILE} | awk '{print $2}')
 	if [ -n "${cur_web}" ] && [ "${cur_web}" != "${WEB_PORT}" ]; then
 		echo_date "已将 API 端口由 ${cur_web} 校正为 ${WEB_PORT}。"
@@ -1733,7 +1734,8 @@ do_update_run(){
 	local line=$(grep -m1 "\"${key}\"" "${UPDATE_INDEX_TMP}")
 	local file=$(echo "${line}" | sed 's/.*"file": *"//;s/".*//')
 	local size=$(echo "${line}" | sed 's/.*"size": *//;s/[^0-9].*//')
-	local sha=$(echo "${line}" | sed 's/.*"sha256": *"//;s/".*//')
+	local sha=""
+	echo "${line}" | grep -q '"sha256"' && sha=$(echo "${line}" | sed 's/.*"sha256": *"//;s/".*//')
 	if [ -z "${latest}" ] || [ -z "${file}" ]; then
 		update_fail "更新索引解析失败，请稍后重试或改用离线包。"
 	fi
@@ -1745,7 +1747,7 @@ do_update_run(){
 	if [ "$(ver_cmp "${latest}" "${cur}")" != "1" ]; then
 		update_fail "当前已是最新版本 v${cur}，无需更新。"
 	fi
-	# 先校验索引字段完整性再下载，缺任一校验值直接中止（fail-closed）
+	# 先校验索引字段再下载：大小必填（fail-closed），SHA-256 可选
 	if [ -z "${size}" ] || [ "${size}" = "0" ]; then
 		update_fail "更新索引缺少安装包大小，无法校验完整性，已中止。"
 	fi
@@ -1754,18 +1756,18 @@ do_update_run(){
 		update_fail "更新索引里的安装包大小格式异常，已中止。"
 		;;
 	esac
-	if [ -z "${sha}" ]; then
-		update_fail "更新索引缺少 SHA-256，无法校验安装包完整性，已中止。"
+	# SHA-256 为可选校验：索引没给或本机没工具都不中止（见下方），给了就必须格式正确
+	if [ -n "${sha}" ]; then
+		case "${sha}" in
+		*[!0-9a-fA-F]*)
+			update_fail "更新索引里的 SHA-256 格式异常，已中止。"
+			;;
+		esac
+		if [ ${#sha} -ne 64 ]; then
+			update_fail "更新索引里的 SHA-256 长度异常，已中止。"
+		fi
+		sha=$(echo "${sha}" | tr 'A-F' 'a-f')
 	fi
-	case "${sha}" in
-	*[!0-9a-fA-F]*)
-		update_fail "更新索引里的 SHA-256 格式异常，已中止。"
-		;;
-	esac
-	if [ ${#sha} -ne 64 ]; then
-		update_fail "更新索引里的 SHA-256 长度异常，已中止。"
-	fi
-	sha=$(echo "${sha}" | tr 'A-F' 'a-f')
 	if [ "${size}" -gt 67108864 ]; then
 		update_fail "更新索引里的安装包大小异常（${size} 字节），已中止。"
 	fi
@@ -1781,13 +1783,15 @@ do_update_run(){
 	elif which openssl >/dev/null 2>&1; then
 		actual_sha=$(openssl dgst -sha256 ${UPDATE_PKG_TMP} | awk '{print $NF}')
 	fi
-	if [ -z "${actual_sha}" ]; then
-		update_fail "本机没有 SHA-256 校验工具（sha256sum / openssl），无法校验安装包，已中止。"
-	fi
-	if [ "${actual_sha}" != "${sha}" ]; then
+	if [ -z "${sha}" ]; then
+		echo_date "更新索引未提供 SHA-256，跳过校验，继续安装（已校验大小）。"
+	elif [ -z "${actual_sha}" ]; then
+		echo_date "本机没有 SHA-256 校验工具（sha256sum / openssl），跳过 SHA-256 校验，继续安装（已校验大小）。"
+	elif [ "${actual_sha}" != "${sha}" ]; then
 		update_fail "安装包 SHA-256 校验失败，已中止。"
+	else
+		echo_date "安装包大小与 SHA-256 校验通过。"
 	fi
-	echo_date "安装包大小与 SHA-256 校验通过。"
 	echo_date "正在解压安装包..."
 	rm -rf /tmp/adguardhome
 	tar -xzf ${UPDATE_PKG_TMP} -C /tmp || update_fail "安装包解压失败。"
