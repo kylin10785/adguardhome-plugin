@@ -2,20 +2,8 @@
   "version": "1.4.19",
   "changelog": "1.4.19: 修复新固件（魔盒Air/BE88U等）无curl仪表盘不显示、设置空白（探针直连核心）；状态-403不误判、进程+DNS监听双确认、统计401/403自愈；手动提示分清MC冒号/dnsmasq井号；一键自检只读路径诊断；新增查看日志。覆盖升级保留配置。",
   "packages": {
-    "mtk": {
-      "file": "adguardhome_mtk_v1.4.19.tar.gz",
-      "size": 3706823,
-      "sha256": "e5ba9fee7e84a8a66fd014f9144d0c47eeed08e3cc7ad39f64798211ec728b54"
-    },
-    "hnd_arm64": {
-      "file": "adguardhome_hnd_arm64_v1.4.19.tar.gz",
-      "size": 3679173,
-      "sha256": "96810cc7ed1f0fa8978e628f78bf4e34d27c109aaa4388791595e08a26e79213"
-    },
-    "hnd_arm32": {
-      "file": "adguardhome_hnd_arm32_v1.4.19.tar.gz",
-      "size": 3706965,
-      "sha256": "42d2fd812177cd44d2377fe4b4c9d06143ef888a3203deb21b9898a4452093dc"
-    }
+    "mtk": {"file": "adguardhome_mtk_v1.4.19.tar.gz", "size": 3706823, "sha256": "e5ba9fee7e84a8a66fd014f9144d0c47eeed08e3cc7ad39f64798211ec728b54"},
+    "hnd_arm64": {"file": "adguardhome_hnd_arm64_v1.4.19.tar.gz", "size": 3679173, "sha256": "96810cc7ed1f0fa8978e628f78bf4e34d27c109aaa4388791595e08a26e79213"},
+    "hnd_arm32": {"file": "adguardhome_hnd_arm32_v1.4.19.tar.gz", "size": 3706965, "sha256": "42d2fd812177cd44d2377fe4b4c9d06143ef888a3203deb21b9898a4452093dc"}
   }
 }
