@@ -1053,7 +1053,6 @@ sys_info(){
 	get_ports
 	if [ -x "${PROBE_PATH}" ]; then
 		local probe_cmd="${PROBE_PATH} ${DNS_PORT} www.baidu.com"
-		which timeout >/dev/null 2>&1 && probe_cmd="timeout 2 ${probe_cmd}"
 		local t1=$(awk '{print $1}' /proc/uptime)
 		if ${probe_cmd} >/dev/null 2>&1; then
 			local t2=$(awk '{print $1}' /proc/uptime)
